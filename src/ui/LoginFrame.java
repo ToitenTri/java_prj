@@ -405,7 +405,7 @@ public class LoginFrame extends JFrame {
                 int w = getWidth();
                 int h = getHeight();
                 passwordField.setBounds(0, 0, w, h);
-                togglePasswordBtn.setBounds(w - 56, 4, 50, h - 8);
+                togglePasswordBtn.setBounds(w - 62, 4, 58, h - 8);
             }
         };
         wrapper.setOpaque(false);
@@ -414,8 +414,11 @@ public class LoginFrame extends JFrame {
 
         passwordField = new RoundedPasswordField("Nhập mật khẩu");
         togglePasswordBtn = new JButton("Hiện");
-        togglePasswordBtn.setFont(new Font("SansSerif", Font.BOLD, 11));
+        togglePasswordBtn.setFont(new Font("SansSerif", Font.BOLD, 12));
         togglePasswordBtn.setForeground(Theme.TEXT_MUTED);
+        togglePasswordBtn.setHorizontalAlignment(SwingConstants.RIGHT);
+        togglePasswordBtn.setMargin(new Insets(0, 0, 0, 0));
+        togglePasswordBtn.setBorder(new EmptyBorder(0, 4, 0, 12));
         togglePasswordBtn.setFocusPainted(false);
         togglePasswordBtn.setBorderPainted(false);
         togglePasswordBtn.setContentAreaFilled(false);
