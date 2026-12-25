@@ -1,7 +1,7 @@
 package config;
 
-import model.NHANVIEN;
-import model.SINHVIEN;
+import Model.NHANVIEN;
+import Model.SINHVIEN;
 
 //ng dungf đang được đăng nhập
 public class Session {
