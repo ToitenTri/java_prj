@@ -1,5 +1,5 @@
 package Dao;
-import Database.DBConnection;
+import config.DBConnection;
 import Model.PHONG;
 
 import java.sql.*;
@@ -109,5 +109,89 @@ public class PHONGDAO {
             ps.setString(1, maPhong);
             return ps.executeUpdate() > 0;
         }
+    }
+
+    // Lấy các phòng đang còn chỗ
+    public ArrayList<PHONG> getConCho() throws SQLException {
+        ArrayList<PHONG> ds = new ArrayList<>();
+        String sql = "SELECT * FROM PHONG WHERE TinhTrangPhong = 'Còn chỗ' ORDER BY MaPhong";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                ds.add(mapPhong(rs));
+            }
+        }
+        return ds;
+    }
+
+    // Lấy các phòng còn chỗ theo giới tính khu (Nam / Nữ)
+    public ArrayList<PHONG> getConChoTheoGioiTinh(String gioiTinh) throws SQLException {
+        ArrayList<PHONG> ds = new ArrayList<>();
+        String sql = """
+                SELECT * FROM PHONG
+                WHERE TinhTrangPhong = 'Còn chỗ' AND GioiTinhKhu = ?
+                ORDER BY MaPhong
+                """;
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, gioiTinh);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ds.add(mapPhong(rs));
+                }
+            }
+        }
+        return ds;
+    }
+
+    // Đếm số sinh viên đang ở trong phòng (hợp đồng đã duyệt)
+    public int demDangO(String maPhong) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM HOPDONG WHERE MaPhong = ? AND TrangThai = 'Đã duyệt'";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, maPhong);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        }
+        return 0;
+    }
+
+    // Cập nhật tình trạng phòng ('Còn chỗ' / 'Hết chỗ')
+    public boolean capNhatTinhTrang(String maPhong, String tinhTrang) throws SQLException {
+        String sql = "UPDATE PHONG SET TinhTrangPhong = ? WHERE MaPhong = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, tinhTrang);
+            ps.setString(2, maPhong);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    // Lấy danh sách các loại phòng hiện có (phục vụ màn hình đăng ký của SV)
+    public ArrayList<String> getCacLoaiPhong() throws SQLException {
+        ArrayList<String> ds = new ArrayList<>();
+        String sql = "SELECT DISTINCT LoaiPhong FROM PHONG ORDER BY LoaiPhong";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                ds.add(rs.getString("LoaiPhong"));
+            }
+        }
+        return ds;
     }
 }

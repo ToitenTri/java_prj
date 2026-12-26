@@ -1,4 +1,4 @@
-import Database.DBConnection;
+import config.DBConnection;
 
 import java.sql.*;
 
