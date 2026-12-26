@@ -15,15 +15,22 @@ public class UserSession {
     private final String fullName;
     private final String role;        // "SINHVIEN" hoặc ADMIN / HOSO / THUNGAN / QUANLY
     private final String extraInfo;   // Lớp/Khoa hoặc Chức vụ
+    private final String gender;      // Nam / Nữ
 
     public UserSession(AccountType accountType, String id, String username,
                        String fullName, String role, String extraInfo) {
+        this(accountType, id, username, fullName, role, extraInfo, "");
+    }
+
+    public UserSession(AccountType accountType, String id, String username,
+                       String fullName, String role, String extraInfo, String gender) {
         this.accountType = accountType;
         this.id = id;
         this.username = username;
         this.fullName = fullName;
         this.role = role;
         this.extraInfo = extraInfo;
+        this.gender = gender == null ? "" : gender;
     }
 
     public AccountType getAccountType() { return accountType; }
@@ -32,4 +39,5 @@ public class UserSession {
     public String getFullName() { return fullName; }
     public String getRole() { return role; }
     public String getExtraInfo() { return extraInfo; }
+    public String getGender() { return gender; }
 }

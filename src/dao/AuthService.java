@@ -25,10 +25,10 @@ public class AuthService {
 
     static {
         // Dữ liệu mẫu khớp với ktx_utt_5_bang.sql
-        registerDemoStudent("74DCTT20001", "Nguyễn Minh An", "74DCTT21 - Công nghệ thông tin", "123456");
-        registerDemoStudent("74DCTT20002", "Trần Quốc Bảo", "74DCTT21 - Công nghệ thông tin", "123456");
-        registerDemoStudent("74DCTT20003", "Lê Hoàng Cường", "73DCHT22 - Công trình", "123456");
-        registerDemoStudent("74DCTT20004", "Phạm Thị Dung", "74DCKT21 - Kinh tế vận tải", "123456");
+        registerDemoStudent("74DCTT20001", "Nguyễn Minh An", "Nam", "74DCTT21 - Công nghệ thông tin", "123456");
+        registerDemoStudent("74DCTT20002", "Trần Quốc Bảo", "Nam", "74DCTT21 - Công nghệ thông tin", "123456");
+        registerDemoStudent("74DCTT20003", "Lê Hoàng Cường", "Nam", "73DCHT22 - Công trình", "123456");
+        registerDemoStudent("74DCTT20004", "Phạm Thị Dung", "Nữ", "74DCKT21 - Kinh tế vận tải", "123456");
 
         registerDemoStaff("NV01", "admin", "Nguyễn Văn Hùng", "ADMIN", "Lãnh đạo BQL KTX", "123456");
         registerDemoStaff("NV02", "hoso", "Nguyễn Văn Đạt", "HOSO", "Tổ Hồ sơ - Sinh viên", "123456");
@@ -36,8 +36,8 @@ public class AuthService {
         registerDemoStaff("NV04", "thungan", "Lê Thị Mai", "THUNGAN", "Tổ Kế toán - Thu ngân", "123456");
     }
 
-    private static void registerDemoStudent(String maSv, String hoTen, String extra, String matKhau) {
-        DEMO_STUDENTS.put(maSv, new UserSession(AccountType.SINH_VIEN, maSv, maSv, hoTen, "SINHVIEN", extra));
+    private static void registerDemoStudent(String maSv, String hoTen, String gioiTinh, String extra, String matKhau) {
+        DEMO_STUDENTS.put(maSv, new UserSession(AccountType.SINH_VIEN, maSv, maSv, hoTen, "SINHVIEN", extra, gioiTinh));
         DEMO_PASSWORDS.put("SV:" + maSv, matKhau);
     }
 
@@ -71,7 +71,7 @@ public class AuthService {
 
     private UserSession tryAuthenticateJdbc(AccountType type, String username, String password) {
         String sql = (type == AccountType.SINH_VIEN)
-                ? "SELECT MaSV, HoTen, Lop, Khoa FROM SINHVIEN WHERE MaSV = ? AND MatKhau = ?"
+                ? "SELECT MaSV, HoTen, GioiTinh, Lop, Khoa FROM SINHVIEN WHERE MaSV = ? AND MatKhau = ?"
                 : "SELECT MaNV, TenTK, HoTen, VaiTro, ChucVu FROM NHANVIEN WHERE TenTK = ? AND MatKhau = ?";
 
         try (Connection conn = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASS);
@@ -83,8 +83,9 @@ public class AuthService {
                     if (type == AccountType.SINH_VIEN) {
                         String maSv = rs.getString("MaSV");
                         String hoTen = rs.getString("HoTen");
+                        String gioiTinh = rs.getString("GioiTinh");
                         String extra = rs.getString("Lop") + " - " + rs.getString("Khoa");
-                        return new UserSession(AccountType.SINH_VIEN, maSv, maSv, hoTen, "SINHVIEN", extra);
+                        return new UserSession(AccountType.SINH_VIEN, maSv, maSv, hoTen, "SINHVIEN", extra, gioiTinh);
                     } else {
                         String maNv = rs.getString("MaNV");
                         String tenTk = rs.getString("TenTK");

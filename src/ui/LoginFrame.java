@@ -529,6 +529,12 @@ public class LoginFrame extends JFrame {
         statusLabel.setForeground(Theme.SUCCESS_GREEN);
         statusLabel.setText("Đăng nhập thành công! Xin chào " + session.getFullName());
 
+        if (session.getAccountType() == AccountType.SINH_VIEN) {
+            dispose();
+            new StudentDashboardFrame(session).setVisible(true);
+            return;
+        }
+
         JOptionPane.showMessageDialog(
                 this,
                 String.format("Đăng nhập thành công!\n\nHọ tên: %s\nMã: %s\nVai trò: %s\nThông tin: %s",
