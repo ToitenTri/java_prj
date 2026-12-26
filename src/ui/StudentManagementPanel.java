@@ -1,371 +1,346 @@
 package ui;
 
+import Model.PHONG;
+import Model.SINHVIEN;
+import model.UserSession;
+import ui.Theme.GradientButton;
+import ui.Theme.RoundedCardPanel;
+import ui.Theme.RoundedTextField;
+import ui.Theme.StatCard;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.awt.geom.RoundRectangle2D;
+import java.math.BigDecimal;
+import java.util.List;
 
 /**
- * Giao diện Quản lý sinh viên theo frame Figma 1080 x 650.
- * Dữ liệu hiện tại là dữ liệu mẫu trên giao diện, chưa kết nối MySQL.
+ * Giao diện Quản lý sinh viên đồng bộ Design System KTX UTT.
+ * Kết nối trực tiếp DormDataStore (MySQL hau hoặc dữ liệu mẫu chuẩn SQL).
  */
 public class StudentManagementPanel extends JPanel {
+    private final DormDataStore store = DormDataStore.getInstance();
+    private final boolean canEdit;
 
-    private static final Color BG = new Color(248, 237, 235);       // #F8EDEB
-    private static final Color WHITE = new Color(255, 250, 249);
-    private static final Color TEXT = new Color(74, 52, 54);
-    private static final Color MUTED = new Color(138, 110, 112);
-    private static final Color PINK = new Color(254, 180, 167);
-    private static final Color PEACH = new Color(255, 198, 158);
-
-    private JTextField searchField;
+    private RoundedTextField searchField;
     private JComboBox<String> roomFilter;
     private JComboBox<String> statusFilter;
-    private JTable studentTable;
     private DefaultTableModel tableModel;
+    private JTable studentTable;
 
-    public StudentManagementPanel() {
-        setLayout(new BorderLayout());
-        setBackground(BG);
-        setBorder(new EmptyBorder(12, 14, 14, 14));
+    private StatCard totalCard;
+    private StatCard stayingCard;
+    private StatCard pendingCard;
+    private StatCard inactiveCard;
+
+    public StudentManagementPanel(UserSession session) {
+        String role = session == null ? "ADMIN" : session.getRole();
+        this.canEdit = "ADMIN".equalsIgnoreCase(role) || "HOSO".equalsIgnoreCase(role);
+
+        setLayout(new BorderLayout(0, 14));
+        setBackground(Theme.BLUSH_BG);
 
         add(createFilterBar(), BorderLayout.NORTH);
         add(createBody(), BorderLayout.CENTER);
+
+        store.addChangeListener(this::refreshData);
+        refreshRoomFilterItems();
+        refreshData();
+    }
+
+    public StudentManagementPanel() {
+        this(null);
     }
 
     private JPanel createFilterBar() {
-        JPanel bar = new RoundedPanel(15, WHITE);
-        bar.setLayout(new GridBagLayout());
-        bar.setBorder(new EmptyBorder(9, 12, 9, 12));
-        bar.setPreferredSize(new Dimension(0, 48));
+        RoundedCardPanel bar = new RoundedCardPanel(16, Theme.CARD_WHITE, Theme.WARM_PEACH);
+        bar.setLayout(new BorderLayout(12, 0));
+        bar.setBorder(new EmptyBorder(10, 14, 12, 14));
 
-        searchField = new JTextField();
-        searchField.setFont(new Font("SansSerif", Font.PLAIN, 10));
-        searchField.setForeground(TEXT);
-        searchField.setToolTipText("Nhập mã sinh viên hoặc họ tên");
-        searchField.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(239, 224, 220)),
-                new EmptyBorder(7, 9, 7, 9)));
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        left.setOpaque(false);
 
-        roomFilter = new JComboBox<>(new String[]{
-                "Tất cả phòng", "A1-101", "A1-102", "A2-101"
+        searchField = new RoundedTextField("Tìm mã SV, họ tên, lớp, khoa...");
+        searchField.setPreferredSize(new Dimension(235, 36));
+
+        roomFilter = Theme.createComboBox(new String[]{"Tất cả phòng"});
+        roomFilter.setPreferredSize(new Dimension(135, 36));
+
+        statusFilter = Theme.createComboBox(new String[]{
+                "Tất cả trạng thái", "Đang ở", "Chờ duyệt", "Hết hạn", "Từ chối", "Chưa đăng ký"
         });
-        statusFilter = new JComboBox<>(new String[]{
-                "Tất cả trạng thái", "Đang ở", "Chờ duyệt", "Đã hết hạn"
-        });
+        statusFilter.setPreferredSize(new Dimension(150, 36));
 
-        styleCombo(roomFilter);
-        styleCombo(statusFilter);
+        left.add(searchField);
+        left.add(roomFilter);
+        left.add(statusFilter);
 
-        JButton addButton = new JButton("+ Thêm sinh viên");
-        addButton.setFont(new Font("SansSerif", Font.BOLD, 10));
-        addButton.setForeground(new Color(181, 82, 91));
-        addButton.setBackground(new Color(255, 225, 224));
-        addButton.setFocusPainted(false);
-        addButton.setBorder(new EmptyBorder(8, 12, 8, 12));
-        addButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        addButton.addActionListener(e -> addStudent());
+        GradientButton addBtn = new GradientButton("+ Thêm sinh viên", 12, 36, Theme.FONT_BUTTON_SM);
+        addBtn.setPreferredSize(new Dimension(155, 36));
+        addBtn.setEnabled(canEdit);
+        if (!canEdit) {
+            addBtn.setToolTipText("Chỉ vai trò ADMIN hoặc HOSO mới được thêm sinh viên.");
+        }
+        addBtn.addActionListener(e -> showStudentDialog(null));
 
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridy = 0;
-        c.insets = new Insets(0, 4, 0, 4);
-        c.fill = GridBagConstraints.HORIZONTAL;
+        bar.add(left, BorderLayout.WEST);
+        bar.add(addBtn, BorderLayout.EAST);
 
-        c.gridx = 0; c.weightx = 1.0;
-        bar.add(searchField, c);
-        c.gridx = 1; c.weightx = 0.45;
-        bar.add(roomFilter, c);
-        c.gridx = 2; c.weightx = 0.55;
-        bar.add(statusFilter, c);
-        c.gridx = 3; c.weightx = 0;
-        bar.add(addButton, c);
-
-        searchField.getDocument().addDocumentListener((SimpleDocumentListener) e -> applyFilters());
-        roomFilter.addActionListener(e -> applyFilters());
-        statusFilter.addActionListener(e -> applyFilters());
+        Theme.attachLiveSearch(searchField, this::reloadTableRows);
+        roomFilter.addActionListener(e -> reloadTableRows());
+        statusFilter.addActionListener(e -> reloadTableRows());
 
         return bar;
     }
 
     private JPanel createBody() {
-        JPanel body = new JPanel(new BorderLayout(0, 12));
+        JPanel body = new JPanel(new BorderLayout(0, 14));
         body.setOpaque(false);
-        body.setBorder(new EmptyBorder(10, 0, 0, 0));
 
-        JPanel stats = new JPanel(new GridLayout(1, 4, 10, 0));
+        JPanel stats = new JPanel(new GridLayout(1, 4, 12, 0));
         stats.setOpaque(false);
-        stats.setPreferredSize(new Dimension(0, 70));
-        stats.add(createStatCard("Tổng sinh viên", "08"));
-        stats.add(createStatCard("Đang nội trú", "03"));
-        stats.add(createStatCard("Đã rời KTX", "02"));
-        stats.add(createStatCard("Chờ duyệt", "02"));
+        stats.setPreferredSize(new Dimension(0, 92));
+
+        totalCard = new StatCard("Tổng sinh viên", "00", "Hồ sơ toàn KTX", Theme.CORAL_PINK);
+        stayingCard = new StatCard("Đang nội trú", "00", "Có hợp đồng đã duyệt", Theme.SUCCESS_GREEN);
+        pendingCard = new StatCard("Chờ duyệt", "00", "Đang chờ xếp phòng", Theme.APRICOT);
+        inactiveCard = new StatCard("Hết hạn / Khác", "00", "Chưa ở hoặc từ chối", Theme.TEXT_MUTED);
+
+        stats.add(totalCard);
+        stats.add(stayingCard);
+        stats.add(pendingCard);
+        stats.add(inactiveCard);
 
         body.add(stats, BorderLayout.NORTH);
         body.add(createTableCard(), BorderLayout.CENTER);
         return body;
     }
 
-    private JPanel createStatCard(String title, String value) {
-        JPanel card = new RoundedPanel(14, WHITE);
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBorder(new EmptyBorder(11, 5, 8, 5));
-
-        JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(new Font("SansSerif", Font.PLAIN, 10));
-        titleLabel.setForeground(MUTED);
-        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        JLabel valueLabel = new JLabel(value);
-        valueLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
-        valueLabel.setForeground(new Color(174, 111, 97));
-        valueLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        card.add(titleLabel);
-        card.add(Box.createVerticalStrut(4));
-        card.add(valueLabel);
-        return card;
-    }
-
     private JPanel createTableCard() {
-        JPanel card = new RoundedPanel(15, WHITE);
-        card.setLayout(new BorderLayout());
-        card.setBorder(new EmptyBorder(10, 12, 10, 12));
+        RoundedCardPanel card = new RoundedCardPanel(16, Theme.CARD_WHITE, Theme.WARM_PEACH);
+        card.setLayout(new BorderLayout(0, 8));
+        card.setBorder(new EmptyBorder(14, 16, 14, 16));
 
-        String[] columns = {"MSV", "Họ và tên", "Lớp", "Phòng", "Trạng thái", "Thao tác"};
+        String[] columns = {"Mã SV", "Họ và tên", "Giới tính", "Lớp", "Khoa", "Phòng", "Miễn giảm", "Trạng thái"};
         tableModel = new DefaultTableModel(columns, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
+            @Override public boolean isCellEditable(int row, int column) { return false; }
         };
 
-        tableModel.addRow(new Object[]{"74DCTT20001", "Nguyễn Minh Anh", "74DCTT21", "A1-101", "Đang ở", ""});
-        tableModel.addRow(new Object[]{"74DCTT20002", "Trần Quốc Bảo", "74DCTT21", "A1-101", "Đã hết hạn", ""});
-        tableModel.addRow(new Object[]{"74DCTT20003", "Lê Hoàng Cường", "73DCTH22", "A1-102", "Đang ở", ""});
-        tableModel.addRow(new Object[]{"74DCTT20004", "Phạm Thị Dung", "74DCTT21", "A2-101", "Đang ở", ""});
-        tableModel.addRow(new Object[]{"74DCTT20005", "Vũ Thu Hà", "73DCTT22", "A2-101", "Đã hết hạn", ""});
-        tableModel.addRow(new Object[]{"74DCTT20007", "Đỗ Thị Lan", "74DCTT22", "-", "Chờ duyệt", ""});
-        tableModel.addRow(new Object[]{"74DCTT20008", "Bùi Đức Mạnh", "73DCC021", "-", "Từ chối", ""});
+        studentTable = Theme.createStyledTable(tableModel, 7);
+        Theme.centerColumns(studentTable, 0, 2, 3, 5, 6);
 
-        studentTable = new JTable(tableModel);
-        studentTable.setRowSorter(new javax.swing.table.TableRowSorter<>(tableModel));
-        studentTable.setFont(new Font("SansSerif", Font.PLAIN, 9));
-        studentTable.setForeground(TEXT);
-        studentTable.setRowHeight(29);
-        studentTable.setShowGrid(false);
-        studentTable.setIntercellSpacing(new Dimension(0, 0));
-        studentTable.setSelectionBackground(new Color(255, 231, 226));
-        studentTable.setSelectionForeground(TEXT);
-        studentTable.setFillsViewportHeight(true);
-        studentTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 9));
-        studentTable.getTableHeader().setForeground(TEXT);
-        studentTable.getTableHeader().setBackground(WHITE);
-        studentTable.getTableHeader().setBorder(BorderFactory.createMatteBorder(
-                0, 0, 1, 0, new Color(244, 228, 223)));
-        studentTable.getTableHeader().setReorderingAllowed(false);
-
-        int[] widths = {105, 145, 85, 65, 95, 105};
+        int[] widths = {105, 155, 68, 82, 130, 72, 76, 105};
         for (int i = 0; i < widths.length; i++) {
             studentTable.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
 
-        JScrollPane scroll = new JScrollPane(studentTable);
-        scroll.setBorder(null);
-        scroll.getViewport().setBackground(WHITE);
-        card.add(scroll, BorderLayout.CENTER);
+        card.add(Theme.createTableScrollPane(studentTable), BorderLayout.CENTER);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 7));
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         actions.setOpaque(false);
-        JButton view = createActionButton("Xem");
-        JButton edit = createActionButton("Chỉnh sửa");
-        JButton delete = createActionButton("Xóa");
 
-        view.addActionListener(e -> showSelectedStudent());
-        edit.addActionListener(e -> editSelectedStudent());
-        delete.addActionListener(e -> deleteSelectedStudent());
+        JButton viewBtn = Theme.createSoftButton("Xem chi tiết", Theme.BLUSH_BG, Theme.TEXT_PRIMARY);
+        JButton editBtn = Theme.createSoftButton("Chỉnh sửa", Theme.SOFT_ROSE, Theme.TEXT_PRIMARY);
+        JButton deleteBtn = Theme.createSoftButton("Xóa", Theme.PILL_RED_BG, Theme.PILL_RED_FG);
 
-        actions.add(view);
-        actions.add(edit);
-        actions.add(delete);
+        editBtn.setEnabled(canEdit);
+        deleteBtn.setEnabled(canEdit);
+        if (!canEdit) {
+            editBtn.setToolTipText("Chỉ vai trò ADMIN hoặc HOSO mới được sửa.");
+            deleteBtn.setToolTipText("Chỉ vai trò ADMIN hoặc HOSO mới được xóa.");
+        }
+
+        viewBtn.addActionListener(e -> showSelectedStudent());
+        editBtn.addActionListener(e -> editSelectedStudent());
+        deleteBtn.addActionListener(e -> deleteSelectedStudent());
+
+        actions.add(viewBtn);
+        actions.add(editBtn);
+        actions.add(deleteBtn);
         card.add(actions, BorderLayout.SOUTH);
 
         return card;
     }
 
-    private JButton createActionButton(String text) {
-        JButton button = new JButton(text);
-        button.setFont(new Font("SansSerif", Font.BOLD, 9));
-        button.setForeground(new Color(151, 86, 79));
-        button.setBackground(new Color(255, 224, 216));
-        button.setFocusPainted(false);
-        button.setBorder(new EmptyBorder(5, 10, 5, 10));
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return button;
+    private void refreshRoomFilterItems() {
+        Object prev = roomFilter.getSelectedItem();
+        roomFilter.removeAllItems();
+        roomFilter.addItem("Tất cả phòng");
+        roomFilter.addItem("—");
+        for (PHONG p : store.getAllRooms()) {
+            roomFilter.addItem(p.getMaPhong());
+        }
+        if (prev != null) {
+            roomFilter.setSelectedItem(prev);
+        }
     }
 
-    private void styleCombo(JComboBox<String> combo) {
-        combo.setFont(new Font("SansSerif", Font.PLAIN, 10));
-        combo.setForeground(TEXT);
-        combo.setBackground(WHITE);
-        combo.setBorder(BorderFactory.createLineBorder(new Color(239, 224, 220)));
+    public void refreshData() {
+        refreshRoomFilterItems();
+        List<SINHVIEN> all = store.getAllStudents();
+        int staying = 0, pending = 0, other = 0;
+        for (SINHVIEN sv : all) {
+            String st = store.getStudentDisplayStatus(sv.getMaSV());
+            if ("Đang ở".equals(st)) staying++;
+            else if ("Chờ duyệt".equals(st)) pending++;
+            else other++;
+        }
+        totalCard.setValue(String.format("%02d", all.size()));
+        stayingCard.setValue(String.format("%02d", staying));
+        pendingCard.setValue(String.format("%02d", pending));
+        inactiveCard.setValue(String.format("%02d", other));
+        reloadTableRows();
     }
 
-    private void applyFilters() {
-        if (tableModel == null) return;
-        String keyword = searchField.getText().trim().toLowerCase();
+    private void reloadTableRows() {
+        tableModel.setRowCount(0);
+        String kw = searchField.getText().trim().toLowerCase();
         String room = (String) roomFilter.getSelectedItem();
         String status = (String) statusFilter.getSelectedItem();
 
-        // Lọc trực tiếp các dòng trong model mẫu.
-        for (int i = 0; i < tableModel.getRowCount(); i++) {
-            String id = String.valueOf(tableModel.getValueAt(i, 0)).toLowerCase();
-            String name = String.valueOf(tableModel.getValueAt(i, 1)).toLowerCase();
-            String rowRoom = String.valueOf(tableModel.getValueAt(i, 3));
-            String rowStatus = String.valueOf(tableModel.getValueAt(i, 4));
+        for (SINHVIEN sv : store.getAllStudents()) {
+            String curRoom = store.getStudentCurrentRoom(sv.getMaSV());
+            String curStatus = store.getStudentDisplayStatus(sv.getMaSV());
 
-            boolean matchKeyword = keyword.isEmpty() || id.contains(keyword) || name.contains(keyword);
-            boolean matchRoom = "Tất cả phòng".equals(room) || room.equals(rowRoom);
-            boolean matchStatus = "Tất cả trạng thái".equals(status) || status.equals(rowStatus);
+            boolean matchKw = kw.isEmpty()
+                    || sv.getMaSV().toLowerCase().contains(kw)
+                    || sv.getHoTen().toLowerCase().contains(kw)
+                    || (sv.getLop() != null && sv.getLop().toLowerCase().contains(kw))
+                    || (sv.getKhoa() != null && sv.getKhoa().toLowerCase().contains(kw));
+            boolean matchRoom = room == null || "Tất cả phòng".equals(room) || room.equals(curRoom);
+            boolean matchStatus = status == null || "Tất cả trạng thái".equals(status) || status.equals(curStatus);
 
-            // JTable dùng RowFilter để ẩn/hiện dòng.
-            // Bộ lọc được cài bên dưới qua TableRowSorter.
-        }
-        if (studentTable != null && studentTable.getRowSorter() instanceof javax.swing.table.TableRowSorter) {
-            @SuppressWarnings("unchecked")
-            javax.swing.table.TableRowSorter<DefaultTableModel> sorter =
-                    (javax.swing.table.TableRowSorter<DefaultTableModel>) studentTable.getRowSorter();
-            sorter.setRowFilter(new javax.swing.RowFilter<DefaultTableModel, Integer>() {
-                @Override
-                public boolean include(Entry<? extends DefaultTableModel, ? extends Integer> entry) {
-                    String id = String.valueOf(entry.getValue(0)).toLowerCase();
-                    String name = String.valueOf(entry.getValue(1)).toLowerCase();
-                    String rowRoom = String.valueOf(entry.getValue(3));
-                    String rowStatus = String.valueOf(entry.getValue(4));
-                    boolean matchKeyword = keyword.isEmpty() || id.contains(keyword) || name.toLowerCase().contains(keyword);
-                    boolean matchRoom = "Tất cả phòng".equals(room) || room.equals(rowRoom);
-                    boolean matchStatus = "Tất cả trạng thái".equals(status) || status.equals(rowStatus);
-                    return matchKeyword && matchRoom && matchStatus;
-                }
-            });
-        }
-    }
-
-    private void addStudent() {
-        JTextField id = new JTextField();
-        JTextField name = new JTextField();
-        JTextField className = new JTextField();
-        JTextField room = new JTextField();
-        String[] labels = {"Mã sinh viên:", "Họ và tên:", "Lớp:", "Phòng:"};
-        JComponent[] fields = {id, name, className, room};
-
-        JPanel form = new JPanel(new GridLayout(4, 2, 8, 8));
-        for (int i = 0; i < labels.length; i++) {
-            form.add(new JLabel(labels[i]));
-            form.add(fields[i]);
-        }
-
-        int result = JOptionPane.showConfirmDialog(this, form,
-                "Thêm sinh viên", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (result == JOptionPane.OK_OPTION) {
-            if (id.getText().trim().isEmpty() || name.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Vui lòng nhập mã sinh viên và họ tên.");
-                return;
+            if (matchKw && matchRoom && matchStatus) {
+                String mg = (sv.getTyLeMienGiam() == null ? "0" : sv.getTyLeMienGiam().stripTrailingZeros().toPlainString()) + "%";
+                tableModel.addRow(new Object[]{
+                        sv.getMaSV(), sv.getHoTen(), sv.getGioiTinh(),
+                        sv.getLop(), sv.getKhoa(), curRoom, mg, curStatus
+                });
             }
-            tableModel.addRow(new Object[]{
-                    id.getText().trim(), name.getText().trim(), className.getText().trim(),
-                    room.getText().trim().isEmpty() ? "-" : room.getText().trim(), "Chờ duyệt", ""
-            });
         }
     }
 
-    private int getSelectedModelRow() {
-        int selected = studentTable.getSelectedRow();
-        if (selected < 0) {
-            JOptionPane.showMessageDialog(this, "Bạn hãy chọn một sinh viên trong bảng.");
-            return -1;
+    private SINHVIEN getSelectedStudent() {
+        int row = studentTable.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn một sinh viên trong bảng.",
+                    "Chưa chọn dòng", JOptionPane.WARNING_MESSAGE);
+            return null;
         }
-        return studentTable.convertRowIndexToModel(selected);
+        String maSV = String.valueOf(tableModel.getValueAt(row, 0));
+        return store.getStudentById(maSV);
     }
 
     private void showSelectedStudent() {
-        int row = getSelectedModelRow();
-        if (row < 0) return;
-        JOptionPane.showMessageDialog(this,
-                "Mã sinh viên: " + tableModel.getValueAt(row, 0)
-                        + "\nHọ và tên: " + tableModel.getValueAt(row, 1)
-                        + "\nLớp: " + tableModel.getValueAt(row, 2)
-                        + "\nPhòng: " + tableModel.getValueAt(row, 3)
-                        + "\nTrạng thái: " + tableModel.getValueAt(row, 4),
-                "Thông tin sinh viên", JOptionPane.INFORMATION_MESSAGE);
+        SINHVIEN sv = getSelectedStudent();
+        if (sv == null) return;
+        String detail = "Mã sinh viên: " + sv.getMaSV()
+                + "\nHọ và tên: " + sv.getHoTen()
+                + "\nGiới tính: " + valueOrDash(sv.getGioiTinh())
+                + "\nSố điện thoại: " + valueOrDash(sv.getSoDienThoai())
+                + "\nEmail: " + valueOrDash(sv.getEmail())
+                + "\nLớp: " + valueOrDash(sv.getLop())
+                + "\nKhoa: " + valueOrDash(sv.getKhoa())
+                + "\nĐối tượng ưu tiên: " + (sv.getDoiTuongUuTien() == null || sv.getDoiTuongUuTien().isEmpty() ? "Không" : sv.getDoiTuongUuTien())
+                + "\nTỷ lệ miễn giảm: " + sv.getTyLeMienGiam().stripTrailingZeros().toPlainString() + "%"
+                + "\nPhòng hiện tại: " + store.getStudentCurrentRoom(sv.getMaSV())
+                + "\nTrạng thái nội trú: " + store.getStudentDisplayStatus(sv.getMaSV());
+        JOptionPane.showMessageDialog(this, detail, "Chi tiết sinh viên", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void editSelectedStudent() {
-        int row = getSelectedModelRow();
-        if (row < 0) return;
-
-        JTextField name = new JTextField(String.valueOf(tableModel.getValueAt(row, 1)));
-        JTextField className = new JTextField(String.valueOf(tableModel.getValueAt(row, 2)));
-        JTextField room = new JTextField(String.valueOf(tableModel.getValueAt(row, 3)));
-        String[] statuses = {"Đang ở", "Chờ duyệt", "Đã hết hạn", "Từ chối"};
-        JComboBox<String> status = new JComboBox<>(statuses);
-        status.setSelectedItem(tableModel.getValueAt(row, 4));
-
-        JPanel form = new JPanel(new GridLayout(4, 2, 8, 8));
-        form.add(new JLabel("Họ và tên:")); form.add(name);
-        form.add(new JLabel("Lớp:")); form.add(className);
-        form.add(new JLabel("Phòng:")); form.add(room);
-        form.add(new JLabel("Trạng thái:")); form.add(status);
-
-        int result = JOptionPane.showConfirmDialog(this, form,
-                "Chỉnh sửa sinh viên", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (result == JOptionPane.OK_OPTION) {
-            tableModel.setValueAt(name.getText().trim(), row, 1);
-            tableModel.setValueAt(className.getText().trim(), row, 2);
-            tableModel.setValueAt(room.getText().trim(), row, 3);
-            tableModel.setValueAt(status.getSelectedItem(), row, 4);
-            applyFilters();
+        SINHVIEN sv = getSelectedStudent();
+        if (sv != null) {
+            showStudentDialog(sv);
         }
     }
 
     private void deleteSelectedStudent() {
-        int row = getSelectedModelRow();
-        if (row < 0) return;
+        SINHVIEN sv = getSelectedStudent();
+        if (sv == null) return;
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Bạn có chắc muốn xóa sinh viên này?",
+                "Bạn có chắc muốn xóa sinh viên " + sv.getMaSV() + " - " + sv.getHoTen() + "?",
                 "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
-        if (confirm == JOptionPane.YES_OPTION) {
-            tableModel.removeRow(row);
+        if (confirm != JOptionPane.YES_OPTION) return;
+        try {
+            store.deleteStudent(sv.getMaSV());
+            JOptionPane.showMessageDialog(this, "Đã xóa sinh viên " + sv.getMaSV() + ".");
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Không thể xóa", JOptionPane.WARNING_MESSAGE);
         }
     }
 
-    private static class RoundedPanel extends JPanel {
-        private final int radius;
-        private final Color fill;
+    private void showStudentDialog(SINHVIEN editing) {
+        boolean isEdit = editing != null;
+        JTextField idField = new JTextField(isEdit ? editing.getMaSV() : "");
+        idField.setEditable(!isEdit);
+        JTextField nameField = new JTextField(isEdit ? editing.getHoTen() : "");
+        JComboBox<String> genderBox = new JComboBox<>(new String[]{"Nam", "Nữ"});
+        JTextField phoneField = new JTextField(isEdit && editing.getSoDienThoai() != null ? editing.getSoDienThoai() : "");
+        JTextField emailField = new JTextField(isEdit && editing.getEmail() != null ? editing.getEmail() : "");
+        JTextField classField = new JTextField(isEdit && editing.getLop() != null ? editing.getLop() : "");
+        JTextField facultyField = new JTextField(isEdit && editing.getKhoa() != null ? editing.getKhoa() : "");
+        JTextField priorityField = new JTextField(isEdit && editing.getDoiTuongUuTien() != null ? editing.getDoiTuongUuTien() : "");
+        JTextField discountField = new JTextField(isEdit && editing.getTyLeMienGiam() != null ? editing.getTyLeMienGiam().stripTrailingZeros().toPlainString() : "0");
 
-        RoundedPanel(int radius, Color fill) {
-            this.radius = radius;
-            this.fill = fill;
-            setOpaque(false);
+        if (isEdit && editing.getGioiTinh() != null) {
+            genderBox.setSelectedItem(editing.getGioiTinh());
         }
 
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(fill);
-            g2.fill(new RoundRectangle2D.Double(0, 0, getWidth() - 1,
-                    getHeight() - 1, radius, radius));
-            g2.dispose();
-            super.paintComponent(g);
+        JPanel form = new JPanel(new GridLayout(0, 2, 10, 8));
+        form.add(new JLabel("Mã sinh viên (*):")); form.add(idField);
+        form.add(new JLabel("Họ và tên (*):")); form.add(nameField);
+        form.add(new JLabel("Giới tính:")); form.add(genderBox);
+        form.add(new JLabel("Số điện thoại:")); form.add(phoneField);
+        form.add(new JLabel("Email:")); form.add(emailField);
+        form.add(new JLabel("Lớp:")); form.add(classField);
+        form.add(new JLabel("Khoa:")); form.add(facultyField);
+        form.add(new JLabel("Đối tượng ưu tiên:")); form.add(priorityField);
+        form.add(new JLabel("Tỷ lệ miễn giảm (%):")); form.add(discountField);
+
+        int res = JOptionPane.showConfirmDialog(this, form,
+                isEdit ? "Chỉnh sửa sinh viên" : "Thêm sinh viên mới",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (res != JOptionPane.OK_OPTION) return;
+
+        try {
+            String maSV = idField.getText().trim();
+            String hoTen = nameField.getText().trim();
+            String sdt = phoneField.getText().trim();
+            String email = emailField.getText().trim();
+            if (!sdt.isEmpty() && !sdt.matches("\\d{9,11}")) {
+                throw new IllegalArgumentException("Số điện thoại phải gồm 9-11 chữ số.");
+            }
+            BigDecimal discount = new BigDecimal(discountField.getText().trim());
+            if (discount.compareTo(BigDecimal.ZERO) < 0 || discount.compareTo(new BigDecimal("100")) > 0) {
+                throw new IllegalArgumentException("Tỷ lệ miễn giảm phải từ 0 đến 100.");
+            }
+            String priority = priorityField.getText().trim();
+            String matKhau = isEdit ? editing.getMatKhau() : "123456";
+
+            SINHVIEN sv = new SINHVIEN(
+                    maSV, hoTen, (String) genderBox.getSelectedItem(),
+                    sdt, email, classField.getText().trim(), facultyField.getText().trim(),
+                    priority.isEmpty() ? null : priority, discount, matKhau
+            );
+            if (isEdit) {
+                store.updateStudent(sv);
+                JOptionPane.showMessageDialog(this, "Đã cập nhật hồ sơ sinh viên " + maSV + ".");
+            } else {
+                store.addStudent(sv);
+                JOptionPane.showMessageDialog(this, "Đã thêm sinh viên " + maSV + " (mật khẩu mặc định: 123456).");
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Tỷ lệ miễn giảm phải là số hợp lệ.",
+                    "Lỗi nhập liệu", JOptionPane.WARNING_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Không thể lưu", JOptionPane.WARNING_MESSAGE);
         }
     }
 
-    @FunctionalInterface
-    private interface SimpleDocumentListener extends javax.swing.event.DocumentListener {
-        void update(javax.swing.event.DocumentEvent event);
-        @Override default void insertUpdate(javax.swing.event.DocumentEvent e) { update(e); }
-        @Override default void removeUpdate(javax.swing.event.DocumentEvent e) { update(e); }
-        @Override default void changedUpdate(javax.swing.event.DocumentEvent e) { update(e); }
+    private String valueOrDash(String value) {
+        return (value == null || value.trim().isEmpty()) ? "—" : value;
     }
 }
