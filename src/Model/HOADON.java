@@ -101,5 +101,13 @@ public class HOADON {
     public void setNgayThanhToan(Date ngayThanhToan) {
         this.NgayThanhToan = ngayThanhToan;
     }
+
+    // Tính tổng tiền hóa đơn = Tiền phòng + Tiền điện + Tiền nước
+    public BigDecimal getTongTien() {
+        BigDecimal p = TienPhong != null ? TienPhong : BigDecimal.ZERO;
+        BigDecimal d = TienDien != null ? TienDien : BigDecimal.ZERO;
+        BigDecimal n = TienNuoc != null ? TienNuoc : BigDecimal.ZERO;
+        return p.add(d).add(n);
+    }
 }
 

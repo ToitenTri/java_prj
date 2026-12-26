@@ -1,12 +1,11 @@
 package Dao;
-import Database.DBConnection;
+import config.DBConnection;
 import Model.NHANVIEN;
 
 import java.sql.*;
 import java.util.ArrayList;
 public class NHANVIENDAO {
 
-    public class NhanVienDAO {
 
         private NHANVIEN mapNhanVien(ResultSet rs) throws SQLException {
             return new NHANVIEN(
@@ -103,5 +102,45 @@ public class NHANVIENDAO {
                 return ps.executeUpdate() > 0;
             }
         }
-    }
+        // Đăng nhập nhân viên bằng TenTK và MatKhau
+        public NHANVIEN dangNhap(String tenTK, String matKhau) throws SQLException {
+            String sql = "SELECT * FROM NHANVIEN WHERE TenTK = ? AND MatKhau = ?";
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, tenTK);
+                ps.setString(2, matKhau);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        return mapNhanVien(rs);
+                    } else {
+                        return null;
+                    }
+                }
+            }
+        }
+
+        // Kiểm tra trùng tên tài khoản (excludeMaNV == null khi thêm mới, khác null khi sửa)
+        public boolean existsTenTK(String tenTK, String excludeMaNV) throws SQLException {
+            String sql;
+            if (excludeMaNV == null) {
+                sql = "SELECT 1 FROM NHANVIEN WHERE TenTK = ?";
+                try (Connection conn = DBConnection.getConnection();
+                     PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, tenTK);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        return rs.next();
+                    }
+                }
+            } else {
+                sql = "SELECT 1 FROM NHANVIEN WHERE TenTK = ? AND MaNV <> ?";
+                try (Connection conn = DBConnection.getConnection();
+                     PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, tenTK);
+                    ps.setString(2, excludeMaNV);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        return rs.next();
+                    }
+                }
+            }
+        }
 }
