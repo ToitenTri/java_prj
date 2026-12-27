@@ -279,6 +279,7 @@ public class StudentManagementPanel extends JPanel {
         }
     }
 
+    /** Đổi dòng đang chọn trên bảng mẫu sang dòng dữ liệu gốc sau khi lọc hoặc sắp xếp. */
     private int getSelectedModelRow() {
         int selected = studentTable.getSelectedRow();
         if (selected < 0) {

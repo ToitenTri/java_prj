@@ -1,6 +1,6 @@
 package ui;
 
-import model.UserSession;
+import Model.UserSession;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -11,14 +11,7 @@ import java.awt.geom.RoundRectangle2D;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Dashboard nhân viên KTX UTT.
- * Bố cục bám theo thiết kế Figma: sidebar gradient, header,
- * 4 thẻ thống kê và khung tình hình ký túc xá.
- *
- * Lưu ý: các số liệu hiện là dữ liệu mẫu để dựng giao diện.
- * Bước tiếp theo sẽ kết nối các số liệu này với MySQL/DAO.
- */
+/** Cửa sổ làm việc của nhân viên, điều hướng giữa tổng quan, danh mục và các nghiệp vụ KTX. */
 public class EmployeeDashboardFrame extends JFrame {
 
     private final UserSession session;
@@ -26,14 +19,21 @@ public class EmployeeDashboardFrame extends JFrame {
     private final JPanel pageContainer = new JPanel(pageLayout);
     private final Map<String, JButton> menuButtons = new LinkedHashMap<>();
     private JLabel headerTitleLabel;
+    private final JPanel overview = new JPanel(new BorderLayout());
+    // Lưu từng bảng danh mục theo tên trang để tải lại khi mở.
+    private final Map<String, DirectoryPanel> directories = new LinkedHashMap<>();
+    private ContactPanel profile;
+    private final Map<String, StaffWorkflowPanel> workflows = new LinkedHashMap<>();
 
     private static final Color BG = new Color(248, 237, 235);
     private static final Color WHITE = new Color(255, 250, 249);
     private static final Color TEXT = new Color(74, 52, 54);
     private static final Color MUTED = new Color(138, 110, 112);
     private static final Color ACTIVE = new Color(255, 250, 249);
-
+    //Khoi tao giao dien cua nhan vien
     public EmployeeDashboardFrame(UserSession session) {
+        if (session == null || session.getAccountType() != UserSession.AccountType.NHAN_VIEN)
+            throw new IllegalArgumentException("Cần đăng nhập bằng tài khoản nhân viên.");
         this.session = session;
 
         setTitle("Ký Túc Xá UTT — Trang nhân viên");
@@ -50,7 +50,7 @@ public class EmployeeDashboardFrame extends JFrame {
         setContentPane(root);
         showPage("Tổng quan");
     }
-
+    //Tao sidebar ben trai
     private JPanel createSidebar() {
         JPanel sidebar = new JPanel(new BorderLayout()) {
             @Override
@@ -145,7 +145,7 @@ public class EmployeeDashboardFrame extends JFrame {
 
         return sidebar;
     }
-
+    //Tao nut menu
     private JButton createMenuButton(String text) {
         JButton button = new JButton(text);
         button.setHorizontalAlignment(SwingConstants.LEFT);
@@ -162,7 +162,7 @@ public class EmployeeDashboardFrame extends JFrame {
         button.addActionListener(e -> showPage(text));
         return button;
     }
-
+    //tao vung hien thi (Main area)
     private JPanel createMainArea() {
         JPanel main = new JPanel(new BorderLayout());
         main.setBackground(BG);
@@ -176,7 +176,7 @@ public class EmployeeDashboardFrame extends JFrame {
         headerTitleLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
         headerTitleLabel.setForeground(TEXT);
 
-        String fullName = session == null ? "Nhân viên" : session.getFullName();
+        String fullName = session.getFullName();
         JLabel account = new JLabel("●  " + fullName + "  ");
         account.setFont(new Font("SansSerif", Font.BOLD, 12));
         account.setForeground(new Color(190, 115, 103));
@@ -185,22 +185,33 @@ public class EmployeeDashboardFrame extends JFrame {
         header.add(account, BorderLayout.EAST);
 
         pageContainer.setBackground(BG);
-        pageContainer.add(createOverviewPage(), "Tổng quan");
+        pageContainer.add(overview, "Tổng quan");
 
-        String[] otherPages = {
-                "Quản lý sinh viên", "Quản lý phòng", "Quản lý hóa đơn",
-                "Quản lý hợp đồng", "Hồ sơ cá nhân"
-        };
-        for (String page : otherPages) {
-            pageContainer.add(createComingSoonPage(page), page);
+        for (String page : menuButtons.keySet()) {
+            switch (page) {
+                case "Quản lý sinh viên", "Quản lý phòng" -> {
+                    DirectoryPanel directory = new DirectoryPanel(page.equals("Quản lý phòng"));
+                    directories.put(page, directory);
+                    pageContainer.add(directory, page);
+                }
+                case "Quản lý hợp đồng", "Quản lý hóa đơn" -> {
+                    StaffWorkflowPanel workflow = new StaffWorkflowPanel(session, page.equals("Quản lý hóa đơn"));
+                    workflows.put(page, workflow);
+                    pageContainer.add(workflow, page);
+                }
+                case "Hồ sơ cá nhân" -> {
+                    profile = new ContactPanel(session);
+                    pageContainer.add(profile, page);
+                }
+            }
         }
 
         main.add(header, BorderLayout.NORTH);
         main.add(pageContainer, BorderLayout.CENTER);
         return main;
     }
-
-    private JPanel createOverviewPage() {
+    //Tao trang tong quan
+    private JPanel createOverviewPage(Model.ThongKeTongQuan data) {
         JPanel content = new JPanel();
         content.setBackground(BG);
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
@@ -216,10 +227,10 @@ public class EmployeeDashboardFrame extends JFrame {
         stats.setOpaque(false);
         stats.setMaximumSize(new Dimension(Integer.MAX_VALUE, 94));
         stats.setAlignmentX(Component.LEFT_ALIGNMENT);
-        stats.add(createStatCard("Tổng sinh viên", "08"));
-        stats.add(createStatCard("Tổng số phòng", "07"));
-        stats.add(createStatCard("Hợp đồng hoạt động", "08"));
-        stats.add(createStatCard("Hóa đơn cần thanh toán", "02"));
+        stats.add(createStatCard("Tổng sinh viên", String.valueOf(data.getTongSinhVien())));
+        stats.add(createStatCard("Tổng số phòng", String.valueOf(data.getTongPhong())));
+        stats.add(createStatCard("Hợp đồng hoạt động", String.valueOf(data.getHopDongDaDuyet())));
+        stats.add(createStatCard("Hóa đơn cần thanh toán", String.valueOf(data.getHoaDonChuaThanhToan())));
 
         JLabel statusTitle = new JLabel("Tình hình ký túc xá");
         statusTitle.setFont(new Font("SansSerif", Font.BOLD, 15));
@@ -227,7 +238,7 @@ public class EmployeeDashboardFrame extends JFrame {
         statusTitle.setBorder(new EmptyBorder(32, 22, 16, 0));
         statusTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel statusCard = createStatusCard();
+        JPanel statusCard = createStatusCard(data);
         statusCard.setAlignmentX(Component.LEFT_ALIGNMENT);
         statusCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 200));
 
@@ -239,7 +250,7 @@ public class EmployeeDashboardFrame extends JFrame {
 
         return content;
     }
-
+    //Hien thi thong ke
     private JPanel createStatCard(String label, String value) {
         JPanel card = new RoundedPanel(18, WHITE);
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
@@ -260,19 +271,19 @@ public class EmployeeDashboardFrame extends JFrame {
         card.add(number);
         return card;
     }
-
-    private JPanel createStatusCard() {
+    //Hien thi trang thai
+    private JPanel createStatusCard(Model.ThongKeTongQuan data) {
         JPanel card = new RoundedPanel(18, WHITE);
         card.setLayout(new GridLayout(4, 1, 0, 0));
         card.setBorder(new EmptyBorder(14, 40, 14, 40));
 
-        addStatusRow(card, "Phòng còn chỗ", "06");
-        addStatusRow(card, "Phòng hết chỗ", "01");
-        addStatusRow(card, "Hóa đơn chờ thanh toán", "02");
-        addStatusRow(card, "Hợp đồng chờ duyệt", "02");
+        addStatusRow(card, "Phòng còn chỗ", String.valueOf(data.getPhongConCho()));
+        addStatusRow(card, "Phòng hết chỗ", String.valueOf(data.getTongPhong() - data.getPhongConCho()));
+        addStatusRow(card, "Hóa đơn chờ thanh toán", String.valueOf(data.getHoaDonChuaThanhToan()));
+        addStatusRow(card, "Hợp đồng chờ duyệt", String.valueOf(data.getHopDongChoDuyet()));
         return card;
     }
-
+    //Them trang thai
     private void addStatusRow(JPanel parent, String label, String value) {
         JPanel row = new JPanel(new BorderLayout());
         row.setOpaque(false);
@@ -291,20 +302,22 @@ public class EmployeeDashboardFrame extends JFrame {
         parent.add(row);
     }
 
-    private JPanel createComingSoonPage(String pageName) {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(BG);
-
-        JLabel label = new JLabel(pageName + " — Đang xây dựng");
-        label.setFont(new Font("SansSerif", Font.BOLD, 18));
-        label.setForeground(TEXT);
-        panel.add(label);
-
-        return panel;
-    }
-
+    /** Hiển thị trang được chọn, nạp lại dữ liệu và đánh dấu mục tương ứng trên menu. */
     private void showPage(String pageName) {
+        try {
+            if (pageName.equals("Tổng quan")) {
+                overview.removeAll();
+                overview.add(createOverviewPage(new Dao.THONGKEDAO().layThongKe()));
+                overview.revalidate();
+                overview.repaint();
+            }
+            if (directories.containsKey(pageName)) directories.get(pageName).refresh();
+            if (pageName.equals("Hồ sơ cá nhân")) profile.refresh();
+        } catch (java.sql.SQLException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), pageName, JOptionPane.ERROR_MESSAGE);
+        }
         pageLayout.show(pageContainer, pageName);
+        if (workflows.containsKey(pageName)) workflows.get(pageName).refresh();
         if (headerTitleLabel != null) {
             headerTitleLabel.setText(pageName);
         }

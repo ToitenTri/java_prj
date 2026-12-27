@@ -7,8 +7,10 @@ import java.math.RoundingMode;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+/** Truy cập hóa đơn, tính tiền phòng và điện nước, ghi nhận thanh toán. */
 public class HOADONDAO {
 
+        /** Chuyển dòng hiện tại của kết quả SQL thành đối tượng hóa đơn. */
         private HOADON mapHoaDon(ResultSet rs) throws SQLException {
             java.sql.Date hanNop = rs.getDate("HanNop");
             java.sql.Date ngayThanhToan = rs.getDate("NgayThanhToan");
@@ -153,7 +155,10 @@ public class HOADONDAO {
         private static final BigDecimal DON_GIA_NUOC = new BigDecimal("10000");
         private static final BigDecimal MOT_TRAM = new BigDecimal("100");
 
-        // Tính [tienPhong, tienDien, tienNuoc] theo đúng công thức mục 2.3.2
+        /**
+         * Tính các khoản theo thứ tự tiền phòng, tiền điện, tiền nước.
+         * Tiền phòng trừ miễn giảm. Tiền điện nước được chia theo sức chứa của phòng.
+         */
         public static BigDecimal[] tinhTien(BigDecimal donGiaThang, BigDecimal tyLeMienGiam, int sucChua,
                                             BigDecimal dienCu, BigDecimal dienMoi,
                                             BigDecimal nuocCu, BigDecimal nuocMoi) {
@@ -243,7 +248,13 @@ public class HOADONDAO {
                                 BigDecimal dienCu, BigDecimal dienMoi,
                                 BigDecimal nuocCu, BigDecimal nuocMoi,
                                 LocalDate hanNop) throws SQLException {
+            // Quy về cùng một tháng để đối chiếu được kỳ cũ và kỳ nhập theo hai định dạng.
+            var format = java.time.format.DateTimeFormatter.ofPattern("MM/uuuu")
+                    .withResolverStyle(java.time.format.ResolverStyle.STRICT);
+            var period = kyHoaDon.contains("/") ? java.time.YearMonth.parse(kyHoaDon, format)
+                    : java.time.YearMonth.parse(kyHoaDon);
             try (Connection conn = DBConnection.getConnection()) {
+                DBConnection.lockCreation(conn, "hoadon");
                 // Bước 1: Lấy thông tin hợp đồng + phòng và kiểm tra Đã duyệt
                 String sqlInfo = """
                         SELECT h.TrangThai, h.TyLeMienGiamApDung, p.DonGiaThang, p.SucChua
@@ -270,10 +281,11 @@ public class HOADONDAO {
                 }
 
                 // Bước 2: Kiểm tra trùng kỳ hóa đơn cho cùng hợp đồng
-                String sqlCheck = "SELECT 1 FROM HOADON WHERE MaHD = ? AND KyHoaDon = ?";
+                String sqlCheck = "SELECT 1 FROM HOADON WHERE MaHD = ? AND KyHoaDon IN (?, ?)";
                 try (PreparedStatement ps = conn.prepareStatement(sqlCheck)) {
                     ps.setString(1, maHD);
-                    ps.setString(2, kyHoaDon);
+                    ps.setString(2, period.toString());
+                    ps.setString(3, period.format(format));
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
                             throw new IllegalStateException("Hợp đồng " + maHD + " đã có hóa đơn kỳ " + kyHoaDon + ".");
@@ -308,7 +320,7 @@ public class HOADONDAO {
                     ps.setString(1, maHoaDon);
                     ps.setString(2, maHD);
                     ps.setString(3, maNV);
-                    ps.setString(4, kyHoaDon);
+                    ps.setString(4, period.format(format));
                     ps.setBigDecimal(5, dienCu);
                     ps.setBigDecimal(6, dienMoi);
                     ps.setBigDecimal(7, nuocCu);

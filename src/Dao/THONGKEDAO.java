@@ -6,6 +6,7 @@ import config.DBConnection;
 import java.math.BigDecimal;
 import java.sql.*;
 
+/** Tổng hợp số liệu MySQL cho trang tổng quan của nhân viên. */
 public class THONGKEDAO {
 
     // Hàm phụ chạy câu SELECT COUNT(*) để tránh lặp code
@@ -23,7 +24,7 @@ public class THONGKEDAO {
     public ThongKeTongQuan layThongKe() throws SQLException {
         try (Connection conn = DBConnection.getConnection()) {
             int tongPhong = dem(conn, "SELECT COUNT(*) FROM PHONG");
-            int phongConCho = dem(conn, "SELECT COUNT(*) FROM PHONG WHERE TinhTrangPhong = 'Còn chỗ'");
+            int phongConCho = dem(conn, "SELECT COUNT(*) FROM PHONG p WHERE " + PHONGDAO.VACANCY);
             int tongSinhVien = dem(conn, "SELECT COUNT(*) FROM SINHVIEN");
             int hdChoDuyet = dem(conn, "SELECT COUNT(*) FROM HOPDONG WHERE TrangThai = 'Chờ duyệt'");
             int hdDaDuyet = dem(conn, "SELECT COUNT(*) FROM HOPDONG WHERE TrangThai = 'Đã duyệt'");

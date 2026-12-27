@@ -7,9 +7,9 @@ import Model.SINHVIEN;
 import Model.ThongKeTongQuan;
 import config.DBConnection;
 import config.Session;
-import dao.AuthService;
-import model.UserSession;
-import model.UserSession.AccountType;
+import Dao.AuthService;
+import Model.UserSession;
+import Model.UserSession.AccountType;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -17,6 +17,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Date;
 
+/** Chạy các ca kiểm tra mô hình, phiên, xác thực mẫu, tính tiền và kết nối MySQL. */
 public class ProjectTest {
     private static int passed = 0;
     private static int failed = 0;
@@ -67,6 +68,7 @@ public class ProjectTest {
         }
     }
 
+    /** Mở thử kết nối và ghi nhận bỏ qua nếu MySQL không kết nối được. */
     private static void checkDatabaseConnection() {
         String name = "config.DBConnection.getConnection (integration - MySQL localhost:3306/hau)";
         try (Connection conn = DBConnection.getConnection()) {
@@ -210,12 +212,15 @@ public class ProjectTest {
 
         Session.loginNhanVien(new NHANVIEN("NV02", "B", "0", "HoSo", "hoso", "123", "HOSO"));
         assertTrue(Session.isHoSo(), "Phai la HOSO");
+        assertTrue(Session.isAdmin(), "HOSO dung chung quyen quan tri");
 
         Session.loginNhanVien(new NHANVIEN("NV03", "C", "0", "QuanLy", "quanly", "123", "QUANLY"));
         assertTrue(Session.isQuanLy(), "Phai la QUANLY");
+        assertTrue(Session.isAdmin(), "QUANLY dung chung quyen quan tri");
 
         Session.loginNhanVien(new NHANVIEN("NV04", "D", "0", "ThuNgan", "thungan", "123", "THUNGAN"));
         assertTrue(Session.isThuNgan(), "Phai la THUNGAN");
+        assertTrue(Session.isAdmin(), "THUNGAN dung chung quyen quan tri");
     }
 
     private static void testSessionSinhVienAndLogout() {
@@ -245,7 +250,7 @@ public class ProjectTest {
 
     private static void testAuthStudentValid() {
         AuthService auth = new AuthService();
-        UserSession s = auth.authenticate(AccountType.SINH_VIEN, " 74DCTT20001 ", "123456");
+        UserSession s = auth.authenticateDemo(AccountType.SINH_VIEN, " 74DCTT20001 ", "123456");
         assertTrue(s != null, "SV hop le phai dang nhap thanh cong");
         assertEquals("74DCTT20001", s.getId(), "MaSV sai");
         assertEquals("SINHVIEN", s.getRole(), "Role sai");
@@ -254,7 +259,7 @@ public class ProjectTest {
 
     private static void testAuthStaffValid() {
         AuthService auth = new AuthService();
-        UserSession s = auth.authenticate(AccountType.NHAN_VIEN, "ADMIN", "123456");
+        UserSession s = auth.authenticateDemo(AccountType.NHAN_VIEN, "ADMIN", "123456");
         assertTrue(s != null, "NV hop le (viet hoa ADMIN) phai dang nhap thanh cong");
         assertEquals("NV01", s.getId(), "MaNV sai");
         assertEquals("ADMIN", s.getRole(), "Role sai");
@@ -262,13 +267,13 @@ public class ProjectTest {
 
     private static void testAuthInvalid() {
         AuthService auth = new AuthService();
-        assertNull(auth.authenticate(AccountType.SINH_VIEN, "74DCTT20001", "sai"), "Sai mat khau SV");
-        assertNull(auth.authenticate(AccountType.SINH_VIEN, "khongtontai", "123456"), "Khong ton tai SV");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, "admin", "sai"), "Sai mat khau NV");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, "   ", "123456"), "Username chi co khoang trang");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, null, "123456"), "Username null");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, "admin", null), "Password null");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, "admin", ""), "Password rong");
+        assertNull(auth.authenticateDemo(AccountType.SINH_VIEN, "74DCTT20001", "sai"), "Sai mat khau SV");
+        assertNull(auth.authenticateDemo(AccountType.SINH_VIEN, "khongtontai", "123456"), "Khong ton tai SV");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, "admin", "sai"), "Sai mat khau NV");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, "   ", "123456"), "Username chi co khoang trang");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, null, "123456"), "Username null");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, "admin", null), "Password null");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, "admin", ""), "Password rong");
     }
 
     // --- HOADONDAO.tinhTien tests ---

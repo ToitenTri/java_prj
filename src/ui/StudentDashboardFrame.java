@@ -1,6 +1,6 @@
 package ui;
 
-import model.UserSession;
+import Model.UserSession;
 import ui.Theme.GradientButton;
 import ui.Theme.RoundedCardPanel;
 import ui.Theme.RoundedTextField;
@@ -26,7 +26,6 @@ import java.util.List;
  * Đồng bộ bảng màu: #FEB4A7, #FED5CD, #F8EDEB, #FADBC6, #FFC69E.
  */
 public class StudentDashboardFrame extends JFrame {
-    private static final String CARD_OVERVIEW  = "OVERVIEW";
     private static final String CARD_ROOMS     = "ROOMS";
     private static final String CARD_CONTRACTS = "CONTRACTS";
     private static final String CARD_BILLS     = "BILLS";
@@ -38,10 +37,14 @@ public class StudentDashboardFrame extends JFrame {
     private final List<JButton> menuButtons = new ArrayList<>();
 
     private JLabel headerTitleLabel;
-    private String activeCard = CARD_OVERVIEW;
+    private String activeCard = CARD_CONTRACTS;
 
     // Bảng dữ liệu tương tác
     private DefaultTableModel contractTableModel;
+    private DefaultTableModel billTableModel;
+    // Tải lại danh sách phòng khi mở trang hoặc khi đổi bộ lọc.
+    private Runnable reloadRoomCards;
+    private ContactPanel profile;
 
     public StudentDashboardFrame(UserSession session) {
         this.session = session;
@@ -59,7 +62,7 @@ public class StudentDashboardFrame extends JFrame {
         root.add(createRightContainer(), BorderLayout.CENTER);
 
         setContentPane(root);
-        switchTab(CARD_OVERVIEW, "Tổng quan", "Thông tin phòng ở, hợp đồng và hóa đơn của bạn");
+        switchTab(CARD_CONTRACTS, "Hợp đồng & Đăng ký phòng", "");
     }
 
     private JPanel createSidebar() {
@@ -138,14 +141,11 @@ public class StudentDashboardFrame extends JFrame {
         topBrand.add(appSub);
         topBrand.add(Box.createVerticalStrut(20));
 
-        // Center: 5 Menu Items
+        // Menu sinh viên
         JPanel menuPanel = new JPanel();
         menuPanel.setOpaque(false);
         menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));
 
-        menuPanel.add(createMenuButton("Tổng quan", CARD_OVERVIEW,
-                "Tổng quan", "Thông tin phòng ở, hợp đồng và hóa đơn của bạn"));
-        menuPanel.add(Box.createVerticalStrut(6));
         menuPanel.add(createMenuButton("Phòng KTX", CARD_ROOMS,
                 "Danh sách Phòng KTX", "Tra cứu phòng còn chỗ, đơn giá và tòa nhà (bảng PHONG)"));
         menuPanel.add(Box.createVerticalStrut(6));
@@ -253,7 +253,7 @@ public class StudentDashboardFrame extends JFrame {
         JPanel titleBox = new JPanel(new GridBagLayout());
         titleBox.setOpaque(false);
 
-        headerTitleLabel = new JLabel("Tổng quan");
+        headerTitleLabel = new JLabel("Hợp đồng & Đăng ký phòng");
         headerTitleLabel.setFont(new Font("SansSerif", Font.BOLD, 22));
         headerTitleLabel.setForeground(Theme.TEXT_PRIMARY);
 
@@ -295,145 +295,32 @@ public class StudentDashboardFrame extends JFrame {
         mainContentPanel.setBackground(Theme.BLUSH_BG);
         mainContentPanel.setBorder(new EmptyBorder(16, 20, 16, 20));
 
-        mainContentPanel.add(createOverviewPanel(), CARD_OVERVIEW);
         mainContentPanel.add(createRoomsPanel(), CARD_ROOMS);
         mainContentPanel.add(createContractsPanel(), CARD_CONTRACTS);
         mainContentPanel.add(createBillsPanel(), CARD_BILLS);
-        mainContentPanel.add(createProfilePanel(), CARD_PROFILE);
+        profile = new ContactPanel(session);
+        mainContentPanel.add(profile, CARD_PROFILE);
 
         right.add(header, BorderLayout.NORTH);
         right.add(mainContentPanel, BorderLayout.CENTER);
         return right;
     }
 
+    /** Nạp lại dữ liệu của trang sắp mở và cập nhật tiêu đề cùng trạng thái menu. */
     private void switchTab(String cardKey, String title, String subtitle) {
+        if (CARD_CONTRACTS.equals(cardKey)) loadContracts();
+        if (CARD_BILLS.equals(cardKey)) loadBills();
+        if (CARD_ROOMS.equals(cardKey) && reloadRoomCards != null) reloadRoomCards.run();
+        if (CARD_PROFILE.equals(cardKey)) {
+            try { profile.refresh(); }
+            catch (java.sql.SQLException ex) { JOptionPane.showMessageDialog(this, ex.getMessage()); }
+        }
         activeCard = cardKey;
         headerTitleLabel.setText(title);
         cardLayout.show(mainContentPanel, cardKey);
         for (JButton b : menuButtons) {
             b.repaint();
         }
-    }
-
-    // ==================== 1. TỔNG QUAN ====================
-    private JPanel createOverviewPanel() {
-        JPanel panel = new JPanel(new BorderLayout(0, 18));
-        panel.setOpaque(false);
-
-        // 4 KPI cards
-        JPanel kpiRow = new JPanel(new GridLayout(1, 4, 14, 0));
-        kpiRow.setOpaque(false);
-        kpiRow.setPreferredSize(new Dimension(0, 102));
-
-        kpiRow.add(createKpiCard("Phòng đang ở", "Phòng A1-101", "Tòa nhà A1 (Nam) • 4 người", Theme.CORAL_PINK));
-        kpiRow.add(createKpiCard("Hợp đồng hiện tại", "HD001", "Đã duyệt • HK1 (2026-2027)", Theme.APRICOT));
-        kpiRow.add(createKpiCard("Hóa đơn kỳ 10/2026", "445.000 đ", "Chưa thanh toán • Hạn 10/11", Theme.SOFT_ROSE));
-        kpiRow.add(createKpiCard("Mức miễn giảm", "0%", "Không thuộc diện ưu tiên", Theme.WARM_PEACH));
-
-        // 2 cột chi tiết bên dưới
-        JPanel detailGrid = new JPanel(new GridLayout(1, 2, 16, 0));
-        detailGrid.setOpaque(false);
-
-        // Card trái: Thông tin phòng & hợp đồng
-        RoundedCardPanel leftCard = new RoundedCardPanel(18, Theme.CARD_WHITE, Theme.WARM_PEACH);
-        leftCard.setLayout(new BorderLayout(0, 12));
-        leftCard.setBorder(new EmptyBorder(20, 22, 20, 22));
-
-        JLabel leftTitle = new JLabel("Thông tin phòng & Hợp đồng hiện tại");
-        leftTitle.setFont(new Font("SansSerif", Font.BOLD, 16));
-        leftTitle.setForeground(Theme.TEXT_PRIMARY);
-
-        JPanel infoRows = new JPanel(new GridLayout(6, 2, 8, 10));
-        infoRows.setOpaque(false);
-        addKeyValue(infoRows, "Mã hợp đồng:", "HD001");
-        addKeyValue(infoRows, "Phòng / Khu:", "Phòng A1-101 • Tòa nhà A1 (Nam)");
-        addKeyValue(infoRows, "Loại phòng:", "Dịch vụ 4 người (320.000 đ/tháng)");
-        addKeyValue(infoRows, "Thời hạn:", "01/09/2026 — 01/02/2027");
-        addKeyValue(infoRows, "Tiền cọc:", "320.000 đ");
-        addKeyValue(infoRows, "Trạng thái:", "Đã duyệt");
-
-        GradientButton goContractBtn = new GradientButton("Xem chi tiết Hợp đồng");
-        goContractBtn.addActionListener(e -> switchTab(CARD_CONTRACTS,
-                "Hợp đồng & Đăng ký phòng", "Theo dõi hợp đồng nội trú và gửi đơn mới (bảng HOPDONG)"));
-
-        leftCard.add(leftTitle, BorderLayout.NORTH);
-        leftCard.add(infoRows, BorderLayout.CENTER);
-        leftCard.add(goContractBtn, BorderLayout.SOUTH);
-
-        // Card phải: Hóa đơn gần nhất
-        RoundedCardPanel rightCard = new RoundedCardPanel(18, Theme.CARD_WHITE, Theme.WARM_PEACH);
-        rightCard.setLayout(new BorderLayout(0, 12));
-        rightCard.setBorder(new EmptyBorder(20, 22, 20, 22));
-
-        JLabel rightTitle = new JLabel("Hóa đơn Điện - Nước gần nhất (10/2026)");
-        rightTitle.setFont(new Font("SansSerif", Font.BOLD, 16));
-        rightTitle.setForeground(Theme.TEXT_PRIMARY);
-
-        JPanel billRows = new JPanel(new GridLayout(6, 2, 8, 10));
-        billRows.setOpaque(false);
-        addKeyValue(billRows, "Mã hóa đơn:", "HDN001");
-        addKeyValue(billRows, "Chỉ số điện:", "120 → 165 (45 kWh)");
-        addKeyValue(billRows, "Chỉ số nước:", "30 → 38 (8 m³)");
-        addKeyValue(billRows, "Tiền cần nộp:", "445.000 đ");
-        addKeyValue(billRows, "Hạn nộp:", "10/11/2026");
-        addKeyValue(billRows, "Trạng thái:", "Chưa thanh toán");
-
-        GradientButton goBillBtn = new GradientButton("Xem tất cả Hóa đơn");
-        goBillBtn.addActionListener(e -> switchTab(CARD_BILLS,
-                "Hóa đơn Điện - Nước", "Chi tiết chỉ số hàng tháng và trạng thái thanh toán (bảng HOADON)"));
-
-        rightCard.add(rightTitle, BorderLayout.NORTH);
-        rightCard.add(billRows, BorderLayout.CENTER);
-        rightCard.add(goBillBtn, BorderLayout.SOUTH);
-
-        detailGrid.add(leftCard);
-        detailGrid.add(rightCard);
-
-        panel.add(kpiRow, BorderLayout.NORTH);
-        panel.add(detailGrid, BorderLayout.CENTER);
-        return panel;
-    }
-
-    private JPanel createKpiCard(String label, String value, String sub, Color accent) {
-        RoundedCardPanel card = new RoundedCardPanel(16, Theme.CARD_WHITE, Theme.WARM_PEACH);
-        card.setLayout(new BorderLayout(0, 4));
-        card.setBorder(new EmptyBorder(14, 16, 14, 16));
-
-        JPanel topRow = new JPanel(new BorderLayout());
-        topRow.setOpaque(false);
-
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(new Font("SansSerif", Font.BOLD, 12));
-        lbl.setForeground(Theme.TEXT_MUTED);
-
-        JPanel dot = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(accent);
-                g2.fillOval(0, 2, 10, 10);
-                g2.dispose();
-            }
-        };
-        dot.setOpaque(false);
-        dot.setPreferredSize(new Dimension(12, 14));
-
-        topRow.add(lbl, BorderLayout.WEST);
-        topRow.add(dot, BorderLayout.EAST);
-
-        JLabel val = new JLabel(value);
-        val.setFont(new Font("SansSerif", Font.BOLD, 20));
-        val.setForeground(Theme.TEXT_PRIMARY);
-
-        JLabel subLbl = new JLabel(sub);
-        subLbl.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        subLbl.setForeground(Theme.TEXT_MUTED);
-
-        card.add(topRow, BorderLayout.NORTH);
-        card.add(val, BorderLayout.CENTER);
-        card.add(subLbl, BorderLayout.SOUTH);
-        return card;
     }
 
     private void addKeyValue(JPanel container, String k, String v) {
@@ -499,22 +386,22 @@ public class StudentDashboardFrame extends JFrame {
         scroll.setBorder(null);
         scroll.getVerticalScrollBar().setUnitIncrement(16);
 
-        Object[][] sampleRooms = {
-                {"A1-101", "Phòng A1-101", "Tòa nhà A1 (Nam)", "Nam", "Dịch vụ 4 người", 4, "320.000 đ", "Còn chỗ"},
-                {"A1-102", "Phòng A1-102", "Tòa nhà A1 (Nam)", "Nam", "Tiêu chuẩn 6 người", 6, "175.000 đ", "Còn chỗ"},
-                {"A1-201", "Phòng A1-201", "Tòa nhà A1 (Nam)", "Nam", "Tiêu chuẩn 8 người", 8, "150.000 đ", "Còn chỗ"},
-                {"A1-202", "Phòng A1-202", "Tòa nhà A1 (Nam)", "Nam", "Dịch vụ 4 người", 4, "320.000 đ", "Hết chỗ"},
-                {"A2-101", "Phòng A2-101", "Tòa nhà A2 (Nữ)", "Nữ", "Dịch vụ 4 người", 4, "320.000 đ", "Còn chỗ"},
-                {"A2-102", "Phòng A2-102", "Tòa nhà A2 (Nữ)", "Nữ", "Tiêu chuẩn 6 người", 6, "175.000 đ", "Còn chỗ"},
-                {"A2-201", "Phòng A2-201", "Tòa nhà A2 (Nữ)", "Nữ", "Tiêu chuẩn 8 người", 8, "150.000 đ", "Còn chỗ"}
-        };
-
         Runnable reloadRooms = () -> {
             gridPanel.removeAll();
+            List<Object[]> rooms = new ArrayList<>();
+            try {
+                for (var room : new Dao.PHONGDAO().getAll()) {
+                    rooms.add(new Object[]{room.getMaPhong(), room.getTenPhong(), room.getTenKhu(),
+                            room.getGioiTinhKhu(), room.getLoaiPhong(), room.getSucChua(),
+                            room.getDonGiaThang() + " đ", room.getTinhTrangPhong()});
+                }
+            } catch (java.sql.SQLException ex) {
+                gridPanel.add(new JLabel("Không tải được danh sách phòng: " + ex.getMessage()));
+            }
             String q = searchField.getText().trim().toLowerCase();
             String area = (String) areaFilter.getSelectedItem();
             String st = (String) statusFilter.getSelectedItem();
-            for (Object[] row : sampleRooms) {
+            for (Object[] row : rooms) {
                 boolean matchQ = q.isEmpty()
                         || row[0].toString().toLowerCase().contains(q)
                         || row[1].toString().toLowerCase().contains(q)
@@ -528,7 +415,7 @@ public class StudentDashboardFrame extends JFrame {
             gridPanel.revalidate();
             gridPanel.repaint();
         };
-        reloadRooms.run();
+        reloadRoomCards = reloadRooms;
 
         searchField.addActionListener(e -> reloadRooms.run());
         areaFilter.addActionListener(e -> reloadRooms.run());
@@ -683,10 +570,10 @@ public class StudentDashboardFrame extends JFrame {
             actionBtn = createDisabledPillButton("Khác khu (" + khuGioiTinh + ")",
                     "Sinh viên " + session.getGender() + " không thể đăng ký khu " + khuGioiTinh);
         } else {
-            actionBtn = new GradientButton("Đăng ký " + maPhong);
+            actionBtn = new GradientButton("Đăng ký nội trú");
             actionBtn.setPreferredSize(new Dimension(0, 36));
             actionBtn.setFont(new Font("SansSerif", Font.BOLD, 12));
-            actionBtn.addActionListener(e -> openRegisterDialog(maPhong));
+            actionBtn.addActionListener(e -> openRegisterDialog());
         }
 
         card.add(top, BorderLayout.NORTH);
@@ -710,7 +597,7 @@ public class StudentDashboardFrame extends JFrame {
 
         GradientButton registerBtn = new GradientButton("+ Gửi đơn đăng ký phòng");
         registerBtn.setPreferredSize(new Dimension(210, 40));
-        registerBtn.addActionListener(e -> openRegisterDialog(null));
+        registerBtn.addActionListener(e -> openRegisterDialog());
 
         topBar.add(note, BorderLayout.WEST);
         topBar.add(registerBtn, BorderLayout.EAST);
@@ -719,97 +606,68 @@ public class StudentDashboardFrame extends JFrame {
         contractTableModel = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
-        contractTableModel.addRow(new Object[]{
-                "HD001", "A1-101", "HK1", "2026-2027", "2026-09-01", "2027-02-01", "320.000 đ", "0%", "Đã duyệt"
-        });
-        contractTableModel.addRow(new Object[]{
-                "HD010", "Chưa xếp", "HK2", "2026-2027", "—", "—", "0 đ", "0%", "Chờ duyệt"
-        });
-
         JTable table = createStyledTable(contractTableModel, 8);
         card.add(topBar, BorderLayout.NORTH);
         card.add(createStyledTableScrollPane(table), BorderLayout.CENTER);
         return card;
     }
 
-    private void openRegisterDialog(String preselectedRoom) {
+    /** Cho sinh viên chọn học kỳ và năm học, sau đó gửi đơn chờ nhân viên duyệt và xếp phòng. */
+    private void openRegisterDialog() {
         JComboBox<String> hkBox = new JComboBox<>(new String[]{"HK1", "HK2", "Hè"});
-        JComboBox<String> yearBox = new JComboBox<>(new String[]{"2026-2027", "2027-2028"});
-        JComboBox<String> roomPrefBox = new JComboBox<>();
-        String[][] roomOptions = {
-                {"A1-101 (Dịch vụ 4 người - 320.000 đ)", "Nam"},
-                {"A1-102 (Tiêu chuẩn 6 người - 175.000 đ)", "Nam"},
-                {"A1-201 (Tiêu chuẩn 8 người - 150.000 đ)", "Nam"},
-                {"A2-101 (Dịch vụ 4 người - 320.000 đ)", "Nữ"},
-                {"A2-102 (Tiêu chuẩn 6 người - 175.000 đ)", "Nữ"},
-                {"A2-201 (Tiêu chuẩn 8 người - 150.000 đ)", "Nữ"}
-        };
-        for (String[] opt : roomOptions) {
-            if (session.getGender().isEmpty() || session.getGender().equalsIgnoreCase(opt[1])) {
-                roomPrefBox.addItem(opt[0]);
-            }
-        }
-        if (preselectedRoom != null) {
-            for (int i = 0; i < roomPrefBox.getItemCount(); i++) {
-                if (roomPrefBox.getItemAt(i).startsWith(preselectedRoom)) {
-                    roomPrefBox.setSelectedIndex(i);
-                    break;
-                }
-            }
-        }
-
+        var today = java.time.LocalDate.now();
+        int start = today.getYear() - (today.getMonthValue() < 8 ? 1 : 0);
+        JComboBox<String> yearBox = new JComboBox<>(new String[]{start + "-" + (start+1), (start+1) + "-" + (start+2)});
         JPanel form = new JPanel(new GridLayout(3, 2, 10, 10));
         form.add(new JLabel("Học kỳ:"));
         form.add(hkBox);
         form.add(new JLabel("Năm học:"));
         form.add(yearBox);
-        form.add(new JLabel("Nguyện vọng phòng:"));
-        form.add(roomPrefBox);
+        form.add(new JLabel("Xếp phòng:"));
+        form.add(new JLabel("Nhân viên xếp phòng khi duyệt đơn"));
 
         int res = JOptionPane.showConfirmDialog(this, form,
                 "Đăng ký nội trú KTX", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res == JOptionPane.OK_OPTION) {
             String hk = (String) hkBox.getSelectedItem();
             String year = (String) yearBox.getSelectedItem();
-            String conflict = findConflictContract(hk, year);
-            if (conflict != null) {
-                JOptionPane.showMessageDialog(this,
-                        "Bạn đã có hợp đồng/đơn đăng ký (" + conflict + ") trong " + hk + " (" + year + ").\n"
-                                + "Sinh viên đã có phòng không thể tạo hợp đồng đăng ký trùng thời gian!",
-                        "Không thể đăng ký", JOptionPane.WARNING_MESSAGE);
-                return;
+            try {
+                String id = new Dao.HOPDONGDAO().dangKy(session.getId(), hk, year);
+                loadContracts();
+                JOptionPane.showMessageDialog(this, "Đã gửi đơn " + id);
+            } catch (java.sql.SQLException | IllegalStateException | IllegalArgumentException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Đăng ký nội trú", JOptionPane.ERROR_MESSAGE);
             }
-
-            String newId = String.format("HD%03d", contractTableModel.getRowCount() + 9);
-            contractTableModel.addRow(new Object[]{
-                    newId, "Chưa xếp", hk, year,
-                    "—", "—", "0 đ", "0%", "Chờ duyệt"
-            });
-            JOptionPane.showMessageDialog(this,
-                    "Đã gửi đơn đăng ký " + newId + " cho " + hk + " (" + year + ") — Trạng thái: Chờ duyệt!",
-                    "Thành công", JOptionPane.INFORMATION_MESSAGE);
         }
     }
 
-    /**
-     * Kiểm tra xem sinh viên đã có hợp đồng 'Đã duyệt' hoặc 'Chờ duyệt' trong cùng Học kỳ + Năm học chưa.
-     */
-    private String findConflictContract(String hocKy, String namHoc) {
-        for (int i = 0; i < contractTableModel.getRowCount(); i++) {
-            String rowHk = String.valueOf(contractTableModel.getValueAt(i, 2));
-            String rowYear = String.valueOf(contractTableModel.getValueAt(i, 3));
-            String rowStatus = String.valueOf(contractTableModel.getValueAt(i, 8));
-            boolean activeOrPending = "Đã duyệt".equals(rowStatus) || "Chờ duyệt".equals(rowStatus);
-            if (activeOrPending && rowHk.equals(hocKy) && rowYear.equals(namHoc)) {
-                String maHd = String.valueOf(contractTableModel.getValueAt(i, 0));
-                String maPhong = String.valueOf(contractTableModel.getValueAt(i, 1));
-                return maHd + " - Phòng " + maPhong + " - " + rowStatus;
+    /** Nạp danh sách hợp đồng theo mã sinh viên của phiên hiện tại. */
+    private void loadContracts() {
+        contractTableModel.setRowCount(0);
+        try {
+            for (var h : new Dao.HOPDONGDAO().getByMaSV(session.getId())) {
+                contractTableModel.addRow(new Object[]{h.getMaHD(), h.getMaPhong(), h.getHocKy(), h.getNamHoc(),
+                        h.getNgayBatDau(), h.getNgayKetThuc(), h.getTienCoc(), h.getTyLeMienGiamApDung(), h.getTrangThai()});
             }
+        } catch (java.sql.SQLException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Tải hợp đồng", JOptionPane.ERROR_MESSAGE);
         }
-        return null;
     }
 
-    // ==================== 4. HÓA ĐƠN ĐIỆN - NƯỚC ====================
+    /** Nạp hóa đơn theo mã sinh viên của phiên hiện tại và ghép chỉ số cũ, mới cho từng dòng. */
+    private void loadBills() {
+        billTableModel.setRowCount(0);
+        try {
+            for (var h : new Dao.HOADONDAO().getByMaSV(session.getId())) {
+                billTableModel.addRow(new Object[]{h.getMaHoaDon(), h.getMaHD(), h.getKyHoaDon(),
+                        h.getChiSoDienCu() + " → " + h.getChiSoDienMoi(), h.getChiSoNuocCu() + " → " + h.getChiSoNuocMoi(),
+                        h.getTienPhong(), h.getTienDien(), h.getTienNuoc(), h.getHanNop(), h.getTrangThaiThanhToan()});
+            }
+        } catch (java.sql.SQLException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Tải hóa đơn", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private JPanel createBillsPanel() {
         RoundedCardPanel card = new RoundedCardPanel(18, Theme.CARD_WHITE, Theme.WARM_PEACH);
         card.setLayout(new BorderLayout(0, 14));
@@ -850,11 +708,7 @@ public class StudentDashboardFrame extends JFrame {
         DefaultTableModel model = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
-        model.addRow(new Object[]{"HDN001", "HD001", "10/2026", "120 → 165", "30 → 38",
-                "320.000 đ", "90.000 đ", "35.000 đ", "2026-11-10", "Chưa thanh toán"});
-        model.addRow(new Object[]{"HDN000", "HD001", "09/2026", "85 → 120", "22 → 30",
-                "320.000 đ", "70.000 đ", "32.000 đ", "2026-10-10", "Đã thanh toán"});
-
+        billTableModel = model;
         JTable table = createStyledTable(model, 9);
         card.add(topSection, BorderLayout.NORTH);
         card.add(createStyledTableScrollPane(table), BorderLayout.CENTER);
@@ -862,53 +716,6 @@ public class StudentDashboardFrame extends JFrame {
     }
 
     // ==================== 5. HỒ SƠ CÁ NHÂN ====================
-    private JPanel createProfilePanel() {
-        RoundedCardPanel card = new RoundedCardPanel(18, Theme.CARD_WHITE, Theme.WARM_PEACH);
-        card.setLayout(new BorderLayout(0, 16));
-        card.setBorder(new EmptyBorder(24, 28, 24, 28));
-
-        JLabel title = new JLabel("Thông tin Sinh viên (" + session.getId() + ")");
-        title.setFont(new Font("SansSerif", Font.BOLD, 18));
-        title.setForeground(Theme.TEXT_PRIMARY);
-
-        JPanel form = new JPanel();
-        form.setOpaque(false);
-        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-
-        addProfileRow(form, "Mã sinh viên:", session.getId(), true);
-        addProfileRow(form, "Họ và tên:", session.getFullName(), true);
-        addProfileRow(form, "Giới tính:", session.getGender().isEmpty() ? "—" : session.getGender(), true);
-        addProfileRow(form, "Lớp / Khoa:", session.getExtraInfo(), true);
-        addProfileRow(form, "Đối tượng ưu tiên:", "Không (Miễn giảm 0%)", true);
-
-        RoundedTextField phoneField = new RoundedTextField("Nhập số điện thoại");
-        phoneField.setText("0981112201");
-        phoneField.setPreferredSize(new Dimension(0, 38));
-        addProfileInputRow(form, "Số điện thoại:", phoneField, true);
-
-        RoundedTextField emailField = new RoundedTextField("Nhập email");
-        emailField.setText("an.nm@utt.edu.vn");
-        emailField.setPreferredSize(new Dimension(0, 38));
-        addProfileInputRow(form, "Email:", emailField, false);
-
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        footer.setOpaque(false);
-        GradientButton saveBtn = new GradientButton("Lưu thay đổi");
-        saveBtn.setPreferredSize(new Dimension(170, 42));
-        saveBtn.addActionListener(e -> JOptionPane.showMessageDialog(
-                this,
-                "Đã cập nhật thông tin liên hệ của sinh viên " + session.getFullName() + "!",
-                "Cập nhật thành công",
-                JOptionPane.INFORMATION_MESSAGE
-        ));
-        footer.add(saveBtn);
-
-        card.add(title, BorderLayout.NORTH);
-        card.add(form, BorderLayout.CENTER);
-        card.add(footer, BorderLayout.SOUTH);
-        return card;
-    }
-
     private JComboBox<String> createStyledComboBox(String[] items) {
         JComboBox<String> box = new JComboBox<>(items);
         box.setFont(new Font("SansSerif", Font.PLAIN, 12));

@@ -1,9 +1,11 @@
 package Model;
 import java.math.BigDecimal;
 import java.util.Date;
+/** Hóa đơn của một hợp đồng theo kỳ, gồm chỉ số điện nước, các khoản tiền và thông tin thanh toán. */
 public class HOADON {
      String MaHoaDon;
      String MaHD;
+     // Mã nhân viên lập hóa đơn.
      String MaNV;
      String KyHoaDon;
      BigDecimal ChiSoDienCu;

@@ -1,10 +1,11 @@
-package dao;
+package Dao;
 
-import model.UserSession;
-import model.UserSession.AccountType;
+import Model.UserSession;
+import Model.UserSession.AccountType;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
+import config.DBConnection;
+import java.sql.SQLException;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.HashMap;
@@ -15,10 +16,6 @@ import java.util.Map;
  * Hỗ trợ kết nối MySQL JDBC và có sẵn dữ liệu mẫu từ ktx_utt_5_bang.sql để chạy thử ngay.
  */
 public class AuthService {
-    private static final String JDBC_URL  = "jdbc:mysql://localhost:3306/hau?useSSL=false&serverTimezone=UTC";
-    private static final String JDBC_USER = "root";
-    private static final String JDBC_PASS = "";
-
     private static final Map<String, UserSession> DEMO_STUDENTS = new HashMap<>();
     private static final Map<String, UserSession> DEMO_STAFF = new HashMap<>();
     private static final Map<String, String> DEMO_PASSWORDS = new HashMap<>();
@@ -49,8 +46,7 @@ public class AuthService {
     }
 
     /**
-     * Xác thực đăng nhập. Ưu tiên MySQL nếu có driver & kết nối thành công;
-     * nếu chưa cấu hình MySQL sẽ dùng dữ liệu mẫu nội bộ.
+     * Xác thực tài khoản bằng dữ liệu MySQL.
      */
     public UserSession authenticate(AccountType type, String username, String password) {
         if (username == null || password == null) {
@@ -61,20 +57,20 @@ public class AuthService {
             return null;
         }
 
-        UserSession dbResult = tryAuthenticateJdbc(type, cleanUser, password);
-        if (dbResult != null) {
-            return dbResult;
+        try {
+            return tryAuthenticateJdbc(type, cleanUser, password);
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Không thể đăng nhập qua MySQL. Kiểm tra kết nối đến cơ sở dữ liệu.", ex);
         }
-
-        return authenticateDemo(type, cleanUser, password);
     }
 
-    private UserSession tryAuthenticateJdbc(AccountType type, String username, String password) {
+    /** Tra cứu bảng theo loại tài khoản và tạo đối tượng phiên từ bản ghi khớp. */
+    private UserSession tryAuthenticateJdbc(AccountType type, String username, String password) throws SQLException {
         String sql = (type == AccountType.SINH_VIEN)
                 ? "SELECT MaSV, HoTen, GioiTinh, Lop, Khoa FROM SINHVIEN WHERE MaSV = ? AND MatKhau = ?"
                 : "SELECT MaNV, TenTK, HoTen, VaiTro, ChucVu FROM NHANVIEN WHERE TenTK = ? AND MatKhau = ?";
 
-        try (Connection conn = DriverManager.getConnection(JDBC_URL, JDBC_USER, JDBC_PASS);
+        try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, username);
             ps.setString(2, password);
@@ -96,13 +92,14 @@ public class AuthService {
                     }
                 }
             }
-        } catch (Exception ignored) {
-            // Chưa cài MySQL Connector hoặc chưa bật MySQL -> chuyển sang dữ liệu mẫu
         }
         return null;
     }
 
-    private UserSession authenticateDemo(AccountType type, String username, String password) {
+    /** Kiểm tra tài khoản mẫu trong bộ nhớ, dùng cho ca kiểm thử không cần kết nối MySQL. */
+    public UserSession authenticateDemo(AccountType type, String username, String password) {
+        if (username == null || password == null) return null;
+        username = username.trim();
         if (type == AccountType.SINH_VIEN) {
             String expected = DEMO_PASSWORDS.get("SV:" + username);
             if (expected != null && expected.equals(password)) {

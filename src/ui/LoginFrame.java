@@ -1,8 +1,8 @@
 package ui;
 
-import dao.AuthService;
-import model.UserSession;
-import model.UserSession.AccountType;
+import Dao.AuthService;
+import Model.UserSession;
+import Model.UserSession.AccountType;
 import ui.Theme.GradientButton;
 import ui.Theme.RoundedCardPanel;
 import ui.Theme.RoundedPasswordField;
@@ -54,6 +54,13 @@ public class LoginFrame extends JFrame {
 
         setContentPane(root);
         getRootPane().setDefaultButton(loginButton);
+        var prefs = java.util.prefs.Preferences.userNodeForPackage(LoginFrame.class);
+        String remembered = prefs.get("lastUsername", "");
+        if (!remembered.isEmpty()) {
+            selectedType = prefs.getBoolean("lastStaff", false) ? AccountType.NHAN_VIEN : AccountType.SINH_VIEN;
+            rememberCheckBox.setSelected(true);
+            usernameField.setText(remembered);
+        }
         updateRoleUI();
     }
 
@@ -249,11 +256,11 @@ public class LoginFrame extends JFrame {
         card.add(subtitle);
         card.add(Box.createVerticalStrut(20));
 
-        // Segmented Role Switcher
+        // Nút chọn loại tài khoản
         card.add(createRoleSwitcher());
         card.add(Box.createVerticalStrut(18));
 
-        // Username
+        // Ô nhập mã sinh viên hoặc tên tài khoản nhân viên
         usernameLabel = new JLabel("Mã sinh viên");
         usernameLabel.setFont(Theme.FONT_LABEL);
         usernameLabel.setForeground(Theme.TEXT_PRIMARY);
@@ -269,7 +276,7 @@ public class LoginFrame extends JFrame {
         card.add(usernameField);
         card.add(Box.createVerticalStrut(14));
 
-        // Password
+        // Ô nhập mật khẩu
         JLabel passLabel = new JLabel("Mật khẩu");
         passLabel.setFont(Theme.FONT_LABEL);
         passLabel.setForeground(Theme.TEXT_PRIMARY);
@@ -283,13 +290,13 @@ public class LoginFrame extends JFrame {
         card.add(passwordWrapper);
         card.add(Box.createVerticalStrut(12));
 
-        // Remember + Forgot Password row
+        // Hàng chứa tùy chọn ghi nhớ và liên kết quên mật khẩu
         JPanel optionsRow = new JPanel(new BorderLayout());
         optionsRow.setOpaque(false);
         optionsRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
         optionsRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        rememberCheckBox = new JCheckBox("Ghi nhớ đăng nhập");
+        rememberCheckBox = new JCheckBox("Ghi nhớ tài khoản");
         rememberCheckBox.setFont(Theme.FONT_SMALL);
         rememberCheckBox.setForeground(Theme.TEXT_MUTED);
         rememberCheckBox.setOpaque(false);
@@ -317,7 +324,7 @@ public class LoginFrame extends JFrame {
         card.add(optionsRow);
         card.add(Box.createVerticalStrut(10));
 
-        // Status message
+        // Thông báo trạng thái đăng nhập
         statusLabel = new JLabel(" ");
         statusLabel.setFont(Theme.FONT_SMALL);
         statusLabel.setForeground(Theme.ERROR_RED);
@@ -325,7 +332,7 @@ public class LoginFrame extends JFrame {
         card.add(statusLabel);
         card.add(Box.createVerticalStrut(8));
 
-        // Login button
+        // Nút đăng nhập
         loginButton = new GradientButton("Đăng nhập");
         loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
         loginButton.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -452,6 +459,7 @@ public class LoginFrame extends JFrame {
         chips.add(createDemoChip("SV: 74DCTT20001", AccountType.SINH_VIEN, "74DCTT20001"));
         chips.add(createDemoChip("admin", AccountType.NHAN_VIEN, "admin"));
         chips.add(createDemoChip("hoso", AccountType.NHAN_VIEN, "hoso"));
+        chips.add(createDemoChip("quanly", AccountType.NHAN_VIEN, "quanly"));
         chips.add(createDemoChip("thungan", AccountType.NHAN_VIEN, "thungan"));
 
         panel.add(hint);
@@ -509,6 +517,7 @@ public class LoginFrame extends JFrame {
         statusLabel.setText(" ");
     }
 
+    /** Kiểm tra dữ liệu nhập, xác thực qua MySQL và mở màn hình theo loại tài khoản. */
     private void handleLogin() {
         String user = usernameField.getText().trim();
         String pass = new String(passwordField.getPassword());
@@ -519,13 +528,29 @@ public class LoginFrame extends JFrame {
             return;
         }
 
-        UserSession session = authService.authenticate(selectedType, user, pass);
+        UserSession session;
+        try {
+            session = authService.authenticate(selectedType, user, pass);
+        } catch (IllegalStateException ex) {
+            statusLabel.setForeground(Theme.ERROR_RED);
+            statusLabel.setText(ex.getMessage());
+            return;
+        }
         if (session == null) {
             statusLabel.setForeground(Theme.ERROR_RED);
             statusLabel.setText("Sai thông tin đăng nhập hoặc vai trò không khớp.");
             return;
         }
 
+        // Tùy chọn ghi nhớ chỉ lưu tên đăng nhập và loại tài khoản.
+        var prefs = java.util.prefs.Preferences.userNodeForPackage(LoginFrame.class);
+        if (rememberCheckBox.isSelected()) {
+            prefs.put("lastUsername", user);
+            prefs.putBoolean("lastStaff", selectedType == AccountType.NHAN_VIEN);
+        } else {
+            prefs.remove("lastUsername");
+            prefs.remove("lastStaff");
+        }
         statusLabel.setForeground(Theme.SUCCESS_GREEN);
         statusLabel.setText("Đăng nhập thành công! Xin chào " + session.getFullName());
 
@@ -535,13 +560,8 @@ public class LoginFrame extends JFrame {
             return;
         }
 
-        JOptionPane.showMessageDialog(
-                this,
-                String.format("Đăng nhập thành công!\n\nHọ tên: %s\nMã: %s\nVai trò: %s\nThông tin: %s",
-                        session.getFullName(), session.getId(), session.getRole(), session.getExtraInfo()),
-                "Chào mừng đến với KTX UTT",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+        dispose();
+        new EmployeeDashboardFrame(session).setVisible(true);
     }
 
     /**

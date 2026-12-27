@@ -7,9 +7,7 @@ import java.util.*;
 import java.util.List;
 
 /**
- * Giao dien Quan ly KTX UTT - Java Swing
- * Chay doc lap: javac QuanLyKTXUI.java && java QuanLyKTXUI
- * Mau giao dien duoc xay dung theo cac anh mau nguoi dung cung cap.
+ * Giao diện Swing mẫu cho quản lý ký túc xá UTT, dùng dữ liệu trong bộ nhớ.
  */
 public class QuanLyKTXUI extends JFrame {
     private static final Color ORANGE = new Color(248, 166, 139);
@@ -291,7 +289,7 @@ public class QuanLyKTXUI extends JFrame {
             refreshContractTable(q, st, hk);
         };
         search.addActionListener(filter); status.addActionListener(filter); semester.addActionListener(filter);
-        // Keep filter controls accessible to the table refresh routine.
+        // Giữ tham chiếu đến các ô lọc để dùng khi tải lại bảng.
         bar.putClientProperty("search", search);
         bar.putClientProperty("status", status);
         bar.putClientProperty("semester", semester);
@@ -355,7 +353,7 @@ public class QuanLyKTXUI extends JFrame {
     }
 
     private void refreshContractTable(String q, String st, String hk) {
-        // Locate the visible table and update it after toolbar filtering.
+        // Tìm bảng đang hiển thị để cập nhật theo bộ lọc trên thanh công cụ.
         findAndRefreshContract(content, q, st, hk);
     }
     private void findAndRefreshContract(Container root, String q, String st, String hk) {

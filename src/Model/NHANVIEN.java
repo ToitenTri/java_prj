@@ -1,5 +1,6 @@
 package Model;
 
+/** Thông tin định danh, liên hệ, chức vụ và tài khoản của nhân viên KTX. */
 public class NHANVIEN {
      String MaNV;
      String HoTen;

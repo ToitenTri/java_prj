@@ -1,4 +1,4 @@
-package vn.edu.hau.lab07;
+package ui;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -8,6 +8,7 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Cửa sổ Swing thực hành quản lý phòng bằng dữ liệu mẫu trong bộ nhớ. */
 public class QuanLyPhongFrame extends JFrame {
     private static final Color BG = new Color(250, 239, 235);
     private static final Color SIDEBAR = new Color(255, 202, 174);
@@ -329,6 +330,7 @@ public class QuanLyPhongFrame extends JFrame {
         return filtered;
     }
 
+    /** Hiển thị các dòng thuộc trang hiện tại sau khi áp dụng bộ lọc. */
     private void refreshTable() {
         if (model == null) return;
         model.setRowCount(0);
@@ -435,6 +437,7 @@ public class QuanLyPhongFrame extends JFrame {
         }
     }
 
+    /** Bản ghi phòng dùng trong màn hình thực hành. */
     private static class Room {
         String code, building, type, gender, status;
         int capacity;
