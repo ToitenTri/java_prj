@@ -73,7 +73,42 @@ public class EmployeeDashboardFrame extends JFrame {
         setContentPane(root);
         store.addChangeListener(this::refreshOverview);
         refreshOverview();
-        showPage(initialPage == null ? PAGE_OVERVIEW : initialPage);
+        String targetPage = initialPage == null ? PAGE_OVERVIEW : initialPage;
+        if (!canAccessPage(targetPage)) {
+            targetPage = PAGE_OVERVIEW;
+        }
+        showPage(targetPage);
+    }
+
+    public static boolean canAccessPage(String role, String pageName) {
+        if (pageName == null) {
+            return false;
+        }
+        String normalizedRole = role == null ? "" : role.trim().toUpperCase();
+        if ("ADMIN".equals(normalizedRole)) {
+            return true;
+        }
+        if (PAGE_OVERVIEW.equals(pageName) || PAGE_PROFILE.equals(pageName)) {
+            return true;
+        }
+        switch (normalizedRole) {
+            case "HOSO":
+                return PAGE_STUDENTS.equals(pageName)
+                        || PAGE_ROOMS.equals(pageName)
+                        || PAGE_CONTRACTS.equals(pageName);
+            case "QUANLY":
+                return PAGE_STUDENTS.equals(pageName)
+                        || PAGE_ROOMS.equals(pageName);
+            case "THUNGAN":
+                return PAGE_CONTRACTS.equals(pageName)
+                        || PAGE_INVOICES.equals(pageName);
+            default:
+                return false;
+        }
+    }
+
+    public boolean canAccessPage(String pageName) {
+        return canAccessPage(this.session.getRole(), pageName);
     }
 
     private JPanel createSidebar() {
@@ -183,18 +218,19 @@ public class EmployeeDashboardFrame extends JFrame {
     }
 
     private JButton createMenuButton(String pageName) {
+        boolean allowed = canAccessPage(pageName);
         JButton btn = new JButton(pageName) {
             private boolean hovered = false;
             {
                 addMouseListener(new MouseAdapter() {
-                    @Override public void mouseEntered(MouseEvent e) { hovered = true; repaint(); }
+                    @Override public void mouseEntered(MouseEvent e) { if (isEnabled()) { hovered = true; repaint(); } }
                     @Override public void mouseExited(MouseEvent e) { hovered = false; repaint(); }
                 });
             }
 
             @Override
             protected void paintComponent(Graphics g) {
-                boolean active = pageName.equals(activePage);
+                boolean active = isEnabled() && pageName.equals(activePage);
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 if (active) {
@@ -202,6 +238,9 @@ public class EmployeeDashboardFrame extends JFrame {
                     g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 12, 12));
                     g2.setColor(Theme.CORAL_PINK);
                     g2.fill(new RoundRectangle2D.Double(4, 9, 4, getHeight() - 18, 4, 4));
+                } else if (!isEnabled()) {
+                    g2.setColor(new Color(248, 237, 235, 65));
+                    g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 12, 12));
                 } else if (hovered) {
                     g2.setColor(new Color(248, 237, 235, 115));
                     g2.fill(new RoundRectangle2D.Double(0, 0, getWidth(), getHeight(), 12, 12));
@@ -212,16 +251,22 @@ public class EmployeeDashboardFrame extends JFrame {
         };
 
         btn.setFont(Theme.FONT_MENU);
-        btn.setForeground(Theme.TEXT_PRIMARY);
+        btn.setForeground(allowed ? Theme.TEXT_PRIMARY : Theme.TEXT_MUTED);
         btn.setHorizontalAlignment(SwingConstants.LEFT);
         btn.setBorder(new EmptyBorder(0, 16, 0, 12));
         btn.setFocusPainted(false);
         btn.setBorderPainted(false);
         btn.setContentAreaFilled(false);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setEnabled(allowed);
+        if (allowed) {
+            btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            btn.addActionListener(e -> showPage(pageName));
+        } else {
+            btn.setCursor(Cursor.getDefaultCursor());
+            btn.setToolTipText("Tài khoản " + session.getRole() + " không có quyền truy cập " + pageName + ".");
+        }
         btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         btn.setPreferredSize(new Dimension(0, 42));
-        btn.addActionListener(e -> showPage(pageName));
         return btn;
     }
 
@@ -303,10 +348,18 @@ public class EmployeeDashboardFrame extends JFrame {
         pageContainer.setBorder(new EmptyBorder(16, 20, 16, 20));
 
         pageContainer.add(createOverviewPage(), PAGE_OVERVIEW);
-        pageContainer.add(new StudentManagementPanel(session), PAGE_STUDENTS);
-        pageContainer.add(new RoomManagementPanel(session), PAGE_ROOMS);
-        pageContainer.add(new InvoiceManagementPanel(session), PAGE_INVOICES);
-        pageContainer.add(new ContractManagementPanel(session), PAGE_CONTRACTS);
+        if (canAccessPage(PAGE_STUDENTS)) {
+            pageContainer.add(new StudentManagementPanel(session), PAGE_STUDENTS);
+        }
+        if (canAccessPage(PAGE_ROOMS)) {
+            pageContainer.add(new RoomManagementPanel(session), PAGE_ROOMS);
+        }
+        if (canAccessPage(PAGE_INVOICES)) {
+            pageContainer.add(new InvoiceManagementPanel(session), PAGE_INVOICES);
+        }
+        if (canAccessPage(PAGE_CONTRACTS)) {
+            pageContainer.add(new ContractManagementPanel(session), PAGE_CONTRACTS);
+        }
         pageContainer.add(new StaffProfilePanel(session), PAGE_PROFILE);
 
         right.add(header, BorderLayout.NORTH);
@@ -417,8 +470,15 @@ public class EmployeeDashboardFrame extends JFrame {
     }
 
     private JButton createShortcutButton(String text, String targetPage) {
+        boolean allowed = canAccessPage(targetPage);
         GradientButton btn = new GradientButton(text, 12, 42, Theme.FONT_BUTTON_SM);
-        btn.addActionListener(e -> showPage(targetPage));
+        btn.setEnabled(allowed);
+        if (allowed) {
+            btn.addActionListener(e -> showPage(targetPage));
+        } else {
+            btn.setCursor(Cursor.getDefaultCursor());
+            btn.setToolTipText("Tài khoản " + session.getRole() + " không có quyền truy cập " + targetPage + ".");
+        }
         return btn;
     }
 
@@ -439,10 +499,20 @@ public class EmployeeDashboardFrame extends JFrame {
     }
 
     public void showPage(String pageName) {
-        activePage = pageName;
-        pageLayout.show(pageContainer, pageName);
-        headerTitleLabel.setText(pageName);
-        if (PAGE_OVERVIEW.equals(pageName)) {
+        String target = pageName == null ? PAGE_OVERVIEW : pageName;
+        if (!canAccessPage(target)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Tài khoản vai trò " + session.getRole() + " không có quyền truy cập \"" + target + "\".",
+                    "Không có quyền truy cập",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+        activePage = target;
+        pageLayout.show(pageContainer, target);
+        headerTitleLabel.setText(target);
+        if (PAGE_OVERVIEW.equals(target)) {
             refreshOverview();
         }
         for (JButton btn : menuButtons.values()) {

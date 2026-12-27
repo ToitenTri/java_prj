@@ -10,6 +10,7 @@ import config.Session;
 import dao.AuthService;
 import model.UserSession;
 import model.UserSession.AccountType;
+import ui.EmployeeDashboardFrame;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -45,6 +46,8 @@ public class ProjectTest {
         run("Dao.HOADONDAO.tinhTien - tieu thu bang 0", ProjectTest::testTinhTienZeroUsage);
         run("Dao.HOADONDAO.tinhTien - suc chua <= 0 nem loi", ProjectTest::testTinhTienInvalidCapacity);
         run("Dao.HOADONDAO.tinhTien - chi so dien/nuoc moi nho hon cu nem loi", ProjectTest::testTinhTienInvalidReadings);
+
+        run("ui.EmployeeDashboardFrame.canAccessPage - phan quyen truy cap theo vai tro", ProjectTest::testDashboardRolePermissions);
 
         checkDatabaseConnection();
 
@@ -358,5 +361,41 @@ public class ProjectTest {
                 new BigDecimal("100"), new BigDecimal("100"),
                 new BigDecimal("20"), new BigDecimal("19")
         ), "nuocMoi < nuocCu phai nem IllegalArgumentException");
+    }
+
+    // --- EmployeeDashboardFrame permission tests ---
+
+    private static void testDashboardRolePermissions() {
+        // ADMIN: khong gioi han
+        assertTrue(EmployeeDashboardFrame.canAccessPage("ADMIN", EmployeeDashboardFrame.PAGE_OVERVIEW), "ADMIN OVERVIEW");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("admin", EmployeeDashboardFrame.PAGE_STUDENTS), "admin STUDENTS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("ADMIN", EmployeeDashboardFrame.PAGE_ROOMS), "ADMIN ROOMS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("ADMIN", EmployeeDashboardFrame.PAGE_CONTRACTS), "ADMIN CONTRACTS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("ADMIN", EmployeeDashboardFrame.PAGE_INVOICES), "ADMIN INVOICES");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("ADMIN", EmployeeDashboardFrame.PAGE_PROFILE), "ADMIN PROFILE");
+
+        // HOSO: SV, Phong, Hop dong (+ Tong quan, Ho so ca nhan); chan Hoa don
+        assertTrue(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_OVERVIEW), "HOSO OVERVIEW");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_STUDENTS), "HOSO STUDENTS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("hoso", EmployeeDashboardFrame.PAGE_ROOMS), "hoso ROOMS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_CONTRACTS), "HOSO CONTRACTS");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_INVOICES), "HOSO khong duoc xem INVOICES");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_PROFILE), "HOSO PROFILE");
+
+        // QUANLY: SV, Phong (+ Tong quan, Ho so ca nhan); chan Hop dong, Hoa don
+        assertTrue(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_OVERVIEW), "QUANLY OVERVIEW");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_STUDENTS), "QUANLY STUDENTS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("quanly", EmployeeDashboardFrame.PAGE_ROOMS), "quanly ROOMS");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_CONTRACTS), "QUANLY khong duoc xem CONTRACTS");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_INVOICES), "QUANLY khong duoc xem INVOICES");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_PROFILE), "QUANLY PROFILE");
+
+        // THUNGAN: Hop dong, Hoa don (+ Tong quan, Ho so ca nhan); chan SV, Phong
+        assertTrue(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_OVERVIEW), "THUNGAN OVERVIEW");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_STUDENTS), "THUNGAN khong duoc xem STUDENTS");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_ROOMS), "THUNGAN khong duoc xem ROOMS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("thungan", EmployeeDashboardFrame.PAGE_CONTRACTS), "thungan CONTRACTS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_INVOICES), "THUNGAN INVOICES");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_PROFILE), "THUNGAN PROFILE");
     }
 }
