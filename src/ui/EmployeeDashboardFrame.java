@@ -17,9 +17,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Dashboard NhÃ¢n viÃªn / Ban Quáº£n lÃ½ KÃ½ tÃºc xÃ¡ UTT.
- * Äá»“ng bá»™ hoÃ n toÃ n thiáº¿t káº¿ vá»›i LoginFrame vÃ  StudentDashboardFrame:
- * sidebar gradient 230px cÃ³ logo UTT, header Ä‘á»“ng nháº¥t, vÃ  nhÃºng Ä‘á»§ 5 phÃ¢n há»‡ quáº£n lÃ½ thá»±c.
+ * Dashboard Nhân viên / Ban Quản lý Ký túc xá UTT.
+ * Đồng bộ hoàn toàn thiết kế với LoginFrame và StudentDashboardFrame:
+ * sidebar gradient 230px có logo UTT, header đồng nhất, và nhúng đủ 5 phân hệ quản lý thực.
  */
 public class EmployeeDashboardFrame extends JFrame {
     public static final String PAGE_OVERVIEW  = "Tổng quan";
@@ -57,9 +57,9 @@ public class EmployeeDashboardFrame extends JFrame {
     public EmployeeDashboardFrame(UserSession session, String initialPage) {
         this.session = session != null ? session
                 : new UserSession(UserSession.AccountType.NHAN_VIEN, "NV01", "admin",
-                "Nguyá»…n VÄƒn HÃ¹ng", "ADMIN", "LÃ£nh Ä‘áº¡o BQL KTX");
+                "Nguyễn Văn Hùng", "ADMIN", "Lãnh đạo BQL KTX");
 
-        setTitle("KÃ½ TÃºc XÃ¡ UTT â€” Cá»•ng NhÃ¢n viÃªn (" + this.session.getRole() + ")");
+        setTitle("Ký Túc Xá UTT — Cổng Nhân viên (" + this.session.getRole() + ")");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1120, 680);
         setMinimumSize(new Dimension(1020, 620));
@@ -147,12 +147,12 @@ public class EmployeeDashboardFrame extends JFrame {
 
         JPanel logoBox = Theme.createLogoPanel(96, 58);
 
-        JLabel appTitle = new JLabel("KÃ½ TÃºc XÃ¡ UTT");
+        JLabel appTitle = new JLabel("Ký Túc Xá UTT");
         appTitle.setFont(new Font("SansSerif", Font.BOLD, 18));
         appTitle.setForeground(Theme.TEXT_PRIMARY);
         appTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel appSub = new JLabel("Cá»•ng thÃ´ng tin NhÃ¢n viÃªn");
+        JLabel appSub = new JLabel("Cổng thông tin Nhân viên");
         appSub.setFont(Theme.FONT_SMALL);
         appSub.setForeground(new Color(92, 68, 70));
         appSub.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -184,7 +184,7 @@ public class EmployeeDashboardFrame extends JFrame {
         topAndMenu.add(topBrand, BorderLayout.NORTH);
         topAndMenu.add(menuPanel, BorderLayout.CENTER);
 
-        JButton logoutBtn = new JButton("ÄÄƒng xuáº¥t") {
+        JButton logoutBtn = new JButton("Đăng xuất") {
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
@@ -203,8 +203,8 @@ public class EmployeeDashboardFrame extends JFrame {
         logoutBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         logoutBtn.setPreferredSize(new Dimension(0, 42));
         logoutBtn.addActionListener(e -> {
-            int ok = JOptionPane.showConfirmDialog(this, "Báº¡n cÃ³ cháº¯c muá»‘n Ä‘Äƒng xuáº¥t?",
-                    "ÄÄƒng xuáº¥t", JOptionPane.YES_NO_OPTION);
+            int ok = JOptionPane.showConfirmDialog(this, "Bạn có chắc muốn đăng xuất?",
+                    "Đăng xuất", JOptionPane.YES_NO_OPTION);
             if (ok == JOptionPane.YES_OPTION) {
                 Session.logout();
                 dispose();
@@ -263,7 +263,7 @@ public class EmployeeDashboardFrame extends JFrame {
             btn.addActionListener(e -> showPage(pageName));
         } else {
             btn.setCursor(Cursor.getDefaultCursor());
-            btn.setToolTipText("TÃ i khoáº£n " + session.getRole() + " khÃ´ng cÃ³ quyá»n truy cáº­p " + pageName + ".");
+            btn.setToolTipText("Tài khoản " + session.getRole() + " không có quyền truy cập " + pageName + ".");
         }
         btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         btn.setPreferredSize(new Dimension(0, 42));
@@ -295,7 +295,7 @@ public class EmployeeDashboardFrame extends JFrame {
                 dbOn ? Theme.PILL_GREEN_FG : Theme.PILL_YELLOW_FG
         );
         dbStatusBadge.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        dbStatusBadge.setToolTipText("Nháº¥n Ä‘á»ƒ kiá»ƒm tra láº¡i káº¿t ná»‘i MySQL (localhost:3306/hau)");
+        dbStatusBadge.setToolTipText("Nhấn để kiểm tra lại kết nối MySQL (localhost:3306/hau)");
         dbStatusBadge.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -306,9 +306,9 @@ public class EmployeeDashboardFrame extends JFrame {
                 dbStatusBadge.repaint();
                 refreshOverview();
                 JOptionPane.showMessageDialog(EmployeeDashboardFrame.this,
-                        connected ? "ÄÃ£ káº¿t ná»‘i thÃ nh cÃ´ng tá»›i MySQL (CSDL hau)."
-                                : "KhÃ´ng káº¿t ná»‘i Ä‘Æ°á»£c MySQL. Há»‡ thá»‘ng Ä‘ang cháº¡y dá»¯ liá»‡u máº«u chuáº©n SQL.",
-                        "Tráº¡ng thÃ¡i cÆ¡ sá»Ÿ dá»¯ liá»‡u", JOptionPane.INFORMATION_MESSAGE);
+                        connected ? "Đã kết nối thành công tới MySQL (CSDL hau)."
+                                : "Không kết nối được MySQL. Hệ thống đang chạy dữ liệu mẫu chuẩn SQL.",
+                        "Trạng thái cơ sở dữ liệu", JOptionPane.INFORMATION_MESSAGE);
             }
         });
 
@@ -332,7 +332,7 @@ public class EmployeeDashboardFrame extends JFrame {
         JLabel nameLbl = new JLabel(session.getFullName());
         nameLbl.setFont(new Font("SansSerif", Font.BOLD, 13));
         nameLbl.setForeground(Theme.TEXT_PRIMARY);
-        JLabel roleLbl = new JLabel(session.getId() + " â€¢ " + session.getRole());
+        JLabel roleLbl = new JLabel(session.getId() + " • " + session.getRole());
         roleLbl.setFont(new Font("SansSerif", Font.PLAIN, 11));
         roleLbl.setForeground(Theme.TEXT_MUTED);
         userBadge.add(nameLbl);
@@ -373,7 +373,7 @@ public class EmployeeDashboardFrame extends JFrame {
 
         JPanel topStats = new JPanel(new BorderLayout(0, 10));
         topStats.setOpaque(false);
-        JLabel sectionTitle = new JLabel("Thá»‘ng kÃª chung");
+        JLabel sectionTitle = new JLabel("Thống kê chung");
         sectionTitle.setFont(Theme.FONT_SECTION_TITLE);
         sectionTitle.setForeground(Theme.TEXT_PRIMARY);
 
@@ -381,10 +381,10 @@ public class EmployeeDashboardFrame extends JFrame {
         stats.setOpaque(false);
         stats.setPreferredSize(new Dimension(0, 102));
 
-        statStudents = new StatCard("Tá»•ng sinh viÃªn", "00", "Há»“ sÆ¡ toÃ n KTX", Theme.CORAL_PINK);
-        statRooms = new StatCard("Tá»•ng sá»‘ phÃ²ng", "00", "TÃ²a nhÃ  A1 & A2", Theme.APRICOT);
-        statContracts = new StatCard("Há»£p Ä‘á»“ng hiá»‡u lá»±c", "00", "Tráº¡ng thÃ¡i ÄÃ£ duyá»‡t", Theme.SUCCESS_GREEN);
-        statInvoices = new StatCard("HÃ³a Ä‘Æ¡n chá» thu", "00", "ChÆ°a thanh toÃ¡n", Theme.ERROR_RED);
+        statStudents = new StatCard("Tổng sinh viên", "00", "Hồ sơ toàn KTX", Theme.CORAL_PINK);
+        statRooms = new StatCard("Tổng số phòng", "00", "Tòa nhà A1 & A2", Theme.APRICOT);
+        statContracts = new StatCard("Hợp đồng hiệu lực", "00", "Trạng thái Đã duyệt", Theme.SUCCESS_GREEN);
+        statInvoices = new StatCard("Hóa đơn chờ thu", "00", "Chưa thanh toán", Theme.ERROR_RED);
 
         stats.add(statStudents);
         stats.add(statRooms);
@@ -397,12 +397,12 @@ public class EmployeeDashboardFrame extends JFrame {
         JPanel bottomGrid = new JPanel(new GridLayout(1, 2, 16, 0));
         bottomGrid.setOpaque(false);
 
-        // Card trÃ¡i: TÃ¬nh hÃ¬nh kÃ½ tÃºc xÃ¡
+        // Card trái: Tình hình ký túc xá
         RoundedCardPanel statusCard = new RoundedCardPanel(18, Theme.CARD_WHITE, Theme.WARM_PEACH);
         statusCard.setLayout(new BorderLayout(0, 12));
         statusCard.setBorder(new EmptyBorder(20, 24, 20, 24));
 
-        JLabel statusTitle = new JLabel("TÃ¬nh hÃ¬nh kÃ½ tÃºc xÃ¡");
+        JLabel statusTitle = new JLabel("Tình hình ký túc xá");
         statusTitle.setFont(new Font("SansSerif", Font.BOLD, 16));
         statusTitle.setForeground(Theme.TEXT_PRIMARY);
 
@@ -413,32 +413,32 @@ public class EmployeeDashboardFrame extends JFrame {
         rowFullRooms = new JLabel("00");
         rowPendingContracts = new JLabel("00");
         rowUnpaidInvoices = new JLabel("00");
-        rowRevenue = new JLabel("0 Ä‘");
+        rowRevenue = new JLabel("0 đ");
 
-        rows.add(createStatusRow("PhÃ²ng cÃ²n chá»—", rowAvailableRooms, Theme.SUCCESS_GREEN));
-        rows.add(createStatusRow("PhÃ²ng háº¿t chá»—", rowFullRooms, Theme.ERROR_RED));
-        rows.add(createStatusRow("Há»£p Ä‘á»“ng chá» duyá»‡t", rowPendingContracts, Theme.PILL_YELLOW_FG));
-        rows.add(createStatusRow("HÃ³a Ä‘Æ¡n chÆ°a thanh toÃ¡n", rowUnpaidInvoices, Theme.ERROR_RED));
-        rows.add(createStatusRow("Tá»•ng doanh thu Ä‘Ã£ thu", rowRevenue, Theme.ACCENT_DARK));
+        rows.add(createStatusRow("Phòng còn chỗ", rowAvailableRooms, Theme.SUCCESS_GREEN));
+        rows.add(createStatusRow("Phòng hết chỗ", rowFullRooms, Theme.ERROR_RED));
+        rows.add(createStatusRow("Hợp đồng chờ duyệt", rowPendingContracts, Theme.PILL_YELLOW_FG));
+        rows.add(createStatusRow("Hóa đơn chưa thanh toán", rowUnpaidInvoices, Theme.ERROR_RED));
+        rows.add(createStatusRow("Tổng doanh thu đã thu", rowRevenue, Theme.ACCENT_DARK));
 
         statusCard.add(statusTitle, BorderLayout.NORTH);
         statusCard.add(rows, BorderLayout.CENTER);
 
-        // Card pháº£i: Lá»‘i táº¯t nghiá»‡p vá»¥
+        // Card phải: Lối tắt nghiệp vụ
         RoundedCardPanel shortcutCard = new RoundedCardPanel(18, Theme.CARD_WHITE, Theme.WARM_PEACH);
         shortcutCard.setLayout(new BorderLayout(0, 12));
         shortcutCard.setBorder(new EmptyBorder(20, 24, 20, 24));
 
-        JLabel shortcutTitle = new JLabel("Thao tÃ¡c nhanh");
+        JLabel shortcutTitle = new JLabel("Thao tác nhanh");
         shortcutTitle.setFont(new Font("SansSerif", Font.BOLD, 16));
         shortcutTitle.setForeground(Theme.TEXT_PRIMARY);
 
         JPanel buttons = new JPanel(new GridLayout(4, 1, 0, 10));
         buttons.setOpaque(false);
-        buttons.add(createShortcutButton("Quáº£n lÃ½ há»“ sÆ¡ sinh viÃªn", PAGE_STUDENTS));
-        buttons.add(createShortcutButton("Kiá»ƒm tra & cáº­p nháº­t phÃ²ng KTX", PAGE_ROOMS));
-        buttons.add(createShortcutButton("Duyá»‡t há»£p Ä‘á»“ng & xáº¿p phÃ²ng", PAGE_CONTRACTS));
-        buttons.add(createShortcutButton("Láº­p hÃ³a Ä‘Æ¡n & thu tiá»n máº·t", PAGE_INVOICES));
+        buttons.add(createShortcutButton("Quản lý hồ sơ sinh viên", PAGE_STUDENTS));
+        buttons.add(createShortcutButton("Kiểm tra & cập nhật phòng KTX", PAGE_ROOMS));
+        buttons.add(createShortcutButton("Duyệt hợp đồng & xếp phòng", PAGE_CONTRACTS));
+        buttons.add(createShortcutButton("Lập hóa đơn & thu tiền mặt", PAGE_INVOICES));
 
         shortcutCard.add(shortcutTitle, BorderLayout.NORTH);
         shortcutCard.add(buttons, BorderLayout.CENTER);
@@ -477,7 +477,7 @@ public class EmployeeDashboardFrame extends JFrame {
             btn.addActionListener(e -> showPage(targetPage));
         } else {
             btn.setCursor(Cursor.getDefaultCursor());
-            btn.setToolTipText("TÃ i khoáº£n " + session.getRole() + " khÃ´ng cÃ³ quyá»n truy cáº­p " + targetPage + ".");
+            btn.setToolTipText("Tài khoản " + session.getRole() + " không có quyền truy cập " + targetPage + ".");
         }
         return btn;
     }
@@ -491,10 +491,10 @@ public class EmployeeDashboardFrame extends JFrame {
         statContracts.setValue(String.format("%02d", tk.getHopDongDaDuyet()));
         statInvoices.setValue(String.format("%02d", tk.getHoaDonChuaThanhToan()));
 
-        rowAvailableRooms.setText(String.format("%02d phÃ²ng", tk.getPhongConCho()));
-        rowFullRooms.setText(String.format("%02d phÃ²ng", fullRooms));
-        rowPendingContracts.setText(String.format("%02d Ä‘Æ¡n", tk.getHopDongChoDuyet()));
-        rowUnpaidInvoices.setText(String.format("%02d hÃ³a Ä‘Æ¡n", tk.getHoaDonChuaThanhToan()));
+        rowAvailableRooms.setText(String.format("%02d phòng", tk.getPhongConCho()));
+        rowFullRooms.setText(String.format("%02d phòng", fullRooms));
+        rowPendingContracts.setText(String.format("%02d đơn", tk.getHopDongChoDuyet()));
+        rowUnpaidInvoices.setText(String.format("%02d hóa đơn", tk.getHoaDonChuaThanhToan()));
         rowRevenue.setText(Theme.formatVnd(tk.getTongDoanhThuDaThu()));
     }
 
@@ -503,8 +503,8 @@ public class EmployeeDashboardFrame extends JFrame {
         if (!canAccessPage(target)) {
             JOptionPane.showMessageDialog(
                     this,
-                    "TÃ i khoáº£n vai trÃ² " + session.getRole() + " khÃ´ng cÃ³ quyá»n truy cáº­p \"" + target + "\".",
-                    "KhÃ´ng cÃ³ quyá»n truy cáº­p",
+                    "Tài khoản vai trò " + session.getRole() + " không có quyền truy cập \"" + target + "\".",
+                    "Không có quyền truy cập",
                     JOptionPane.WARNING_MESSAGE
             );
             return;

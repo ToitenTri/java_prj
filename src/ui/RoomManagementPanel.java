@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Giao diá»‡n Quáº£n lÃ½ phÃ²ng Ä‘á»“ng bá»™ Design System KTX UTT.
- * Khá»›p hoÃ n toÃ n vá»›i báº£ng PHONG (chá»‰ dÃ¹ng 2 tráº¡ng thÃ¡i chuáº©n SQL: 'CÃ²n chá»—' / 'Háº¿t chá»—').
+ * Giao diện Quản lý phòng đồng bộ Design System KTX UTT.
+ * Khớp hoàn toàn với bảng PHONG (chỉ dùng 2 trạng thái chuẩn SQL: 'Còn chỗ' / 'Hết chỗ').
  */
 public class RoomManagementPanel extends JPanel {
     private final DormDataStore store = DormDataStore.getInstance();
@@ -60,18 +60,18 @@ public class RoomManagementPanel extends JPanel {
         JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         left.setOpaque(false);
 
-        searchField = new RoundedTextField("TÃ¬m mÃ£ phÃ²ng, tÃªn phÃ²ng...");
+        searchField = new RoundedTextField("Tìm mã phòng, tên phòng...");
         searchField.setPreferredSize(new Dimension(180, 36));
 
-        areaFilter = Theme.createComboBox(new String[]{"Táº¥t cáº£ khu", "Nam", "Ná»¯"});
+        areaFilter = Theme.createComboBox(new String[]{"Tất cả khu", "Nam", "Nữ"});
         areaFilter.setPreferredSize(new Dimension(105, 36));
 
         typeFilter = Theme.createComboBox(new String[]{
-                "Táº¥t cáº£ loáº¡i", "Dá»‹ch vá»¥ 4 ngÆ°á»i", "TiÃªu chuáº©n 6 ngÆ°á»i", "TiÃªu chuáº©n 8 ngÆ°á»i"
+                "Tất cả loại", "Dịch vụ 4 người", "Tiêu chuẩn 6 người", "Tiêu chuẩn 8 người"
         });
         typeFilter.setPreferredSize(new Dimension(145, 36));
 
-        statusFilter = Theme.createComboBox(new String[]{"Táº¥t cáº£ tráº¡ng thÃ¡i", "CÃ²n chá»—", "Háº¿t chá»—"});
+        statusFilter = Theme.createComboBox(new String[]{"Tất cả trạng thái", "Còn chỗ", "Hết chỗ"});
         statusFilter.setPreferredSize(new Dimension(132, 36));
 
         left.add(searchField);
@@ -79,11 +79,11 @@ public class RoomManagementPanel extends JPanel {
         left.add(typeFilter);
         left.add(statusFilter);
 
-        GradientButton addBtn = new GradientButton("+ ThÃªm phÃ²ng", 12, 36, Theme.FONT_BUTTON_SM);
+        GradientButton addBtn = new GradientButton("+ Thêm phòng", 12, 36, Theme.FONT_BUTTON_SM);
         addBtn.setPreferredSize(new Dimension(135, 36));
         addBtn.setEnabled(canEdit);
         if (!canEdit) {
-            addBtn.setToolTipText("Chá»‰ vai trÃ² ADMIN hoáº·c QUANLY má»›i Ä‘Æ°á»£c thÃªm phÃ²ng.");
+            addBtn.setToolTipText("Chỉ vai trò ADMIN hoặc QUANLY mới được thêm phòng.");
         }
         addBtn.addActionListener(e -> showRoomDialog(null));
 
@@ -110,10 +110,10 @@ public class RoomManagementPanel extends JPanel {
         stats.setOpaque(false);
         stats.setPreferredSize(new Dimension(0, 92));
 
-        totalCard = new StatCard("Tá»•ng sá»‘ phÃ²ng", "00", "TÃ²a nhÃ  A1 & A2", Theme.CORAL_PINK);
-        availableCard = new StatCard("PhÃ²ng cÃ²n chá»—", "00", "Sáºµn sÃ ng xáº¿p sinh viÃªn", Theme.SUCCESS_GREEN);
-        fullCard = new StatCard("PhÃ²ng háº¿t chá»—", "00", "ÄÃ£ Ä‘áº§y hoáº·c khÃ³a xáº¿p", Theme.ERROR_RED);
-        capacityCard = new StatCard("Äang á»Ÿ / Tá»•ng chá»—", "0/0", "Há»£p Ä‘á»“ng Ä‘Ã£ duyá»‡t", Theme.APRICOT);
+        totalCard = new StatCard("Tổng số phòng", "00", "Tòa nhà A1 & A2", Theme.CORAL_PINK);
+        availableCard = new StatCard("Phòng còn chỗ", "00", "Sẵn sàng xếp sinh viên", Theme.SUCCESS_GREEN);
+        fullCard = new StatCard("Phòng hết chỗ", "00", "Đã đầy hoặc khóa xếp", Theme.ERROR_RED);
+        capacityCard = new StatCard("Đang ở / Tổng chỗ", "0/0", "Hợp đồng đã duyệt", Theme.APRICOT);
 
         stats.add(totalCard);
         stats.add(availableCard);
@@ -130,7 +130,7 @@ public class RoomManagementPanel extends JPanel {
         card.setLayout(new BorderLayout(0, 8));
         card.setBorder(new EmptyBorder(14, 16, 14, 16));
 
-        String[] columns = {"MÃ£ phÃ²ng", "TÃªn khu", "Giá»›i tÃ­nh", "Loáº¡i phÃ²ng", "Äang á»Ÿ / Sá»©c chá»©a", "ÄÆ¡n giÃ¡/thÃ¡ng", "Tráº¡ng thÃ¡i"};
+        String[] columns = {"Mã phòng", "Tên khu", "Giới tính", "Loại phòng", "Đang ở / Sức chứa", "Đơn giá/tháng", "Trạng thái"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
         };
@@ -176,15 +176,15 @@ public class RoomManagementPanel extends JPanel {
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         actions.setOpaque(false);
-        JButton viewBtn = Theme.createSoftButton("Xem chi tiáº¿t", Theme.BLUSH_BG, Theme.TEXT_PRIMARY);
-        JButton editBtn = Theme.createSoftButton("Chá»‰nh sá»­a", Theme.SOFT_ROSE, Theme.TEXT_PRIMARY);
-        JButton deleteBtn = Theme.createSoftButton("XÃ³a", Theme.PILL_RED_BG, Theme.PILL_RED_FG);
+        JButton viewBtn = Theme.createSoftButton("Xem chi tiết", Theme.BLUSH_BG, Theme.TEXT_PRIMARY);
+        JButton editBtn = Theme.createSoftButton("Chỉnh sửa", Theme.SOFT_ROSE, Theme.TEXT_PRIMARY);
+        JButton deleteBtn = Theme.createSoftButton("Xóa", Theme.PILL_RED_BG, Theme.PILL_RED_FG);
 
         editBtn.setEnabled(canEdit);
         deleteBtn.setEnabled(canEdit);
         if (!canEdit) {
-            editBtn.setToolTipText("Chá»‰ vai trÃ² ADMIN hoáº·c QUANLY má»›i Ä‘Æ°á»£c sá»­a phÃ²ng.");
-            deleteBtn.setToolTipText("Chá»‰ vai trÃ² ADMIN hoáº·c QUANLY má»›i Ä‘Æ°á»£c xÃ³a phÃ²ng.");
+            editBtn.setToolTipText("Chỉ vai trò ADMIN hoặc QUANLY mới được sửa phòng.");
+            deleteBtn.setToolTipText("Chỉ vai trò ADMIN hoặc QUANLY mới được xóa phòng.");
         }
 
         viewBtn.addActionListener(e -> showSelectedRoom());
@@ -206,7 +206,7 @@ public class RoomManagementPanel extends JPanel {
         List<PHONG> all = store.getAllRooms();
         int available = 0, full = 0, occSum = 0, capSum = 0;
         for (PHONG p : all) {
-            if ("CÃ²n chá»—".equals(p.getTinhTrangPhong())) available++;
+            if ("Còn chỗ".equals(p.getTinhTrangPhong())) available++;
             else full++;
             occSum += store.countOccupants(p.getMaPhong());
             capSum += p.getSucChua();
@@ -230,9 +230,9 @@ public class RoomManagementPanel extends JPanel {
                     || p.getMaPhong().toLowerCase().contains(kw)
                     || p.getTenPhong().toLowerCase().contains(kw)
                     || p.getTenKhu().toLowerCase().contains(kw);
-            boolean matchArea = area == null || "Táº¥t cáº£ khu".equals(area) || area.equals(p.getGioiTinhKhu());
-            boolean matchType = type == null || "Táº¥t cáº£ loáº¡i".equals(type) || type.equals(p.getLoaiPhong());
-            boolean matchStatus = status == null || "Táº¥t cáº£ tráº¡ng thÃ¡i".equals(status) || status.equals(p.getTinhTrangPhong());
+            boolean matchArea = area == null || "Tất cả khu".equals(area) || area.equals(p.getGioiTinhKhu());
+            boolean matchType = type == null || "Tất cả loại".equals(type) || type.equals(p.getLoaiPhong());
+            boolean matchStatus = status == null || "Tất cả trạng thái".equals(status) || status.equals(p.getTinhTrangPhong());
             if (matchKw && matchArea && matchType && matchStatus) {
                 result.add(p);
             }
@@ -263,8 +263,8 @@ public class RoomManagementPanel extends JPanel {
     private PHONG getSelectedRoom() {
         int row = roomTable.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Vui lÃ²ng chá»n má»™t phÃ²ng trong báº£ng.",
-                    "ChÆ°a chá»n dÃ²ng", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn một phòng trong bảng.",
+                    "Chưa chọn dòng", JOptionPane.WARNING_MESSAGE);
             return null;
         }
         String maPhong = String.valueOf(tableModel.getValueAt(row, 0));
@@ -275,15 +275,15 @@ public class RoomManagementPanel extends JPanel {
         PHONG p = getSelectedRoom();
         if (p == null) return;
         int occ = store.countOccupants(p.getMaPhong());
-        String info = "MÃ£ phÃ²ng: " + p.getMaPhong()
-                + "\nTÃªn phÃ²ng: " + p.getTenPhong()
-                + "\nKhu nhÃ : " + p.getTenKhu()
-                + "\nGiá»›i tÃ­nh khu: " + p.getGioiTinhKhu()
-                + "\nLoáº¡i phÃ²ng: " + p.getLoaiPhong()
-                + "\nÄang á»Ÿ / Sá»©c chá»©a: " + occ + " / " + p.getSucChua()
-                + "\nÄÆ¡n giÃ¡/thÃ¡ng: " + Theme.formatVnd(p.getDonGiaThang())
-                + "\nTÃ¬nh tráº¡ng: " + p.getTinhTrangPhong();
-        JOptionPane.showMessageDialog(this, info, "ThÃ´ng tin phÃ²ng", JOptionPane.INFORMATION_MESSAGE);
+        String info = "Mã phòng: " + p.getMaPhong()
+                + "\nTên phòng: " + p.getTenPhong()
+                + "\nKhu nhà: " + p.getTenKhu()
+                + "\nGiới tính khu: " + p.getGioiTinhKhu()
+                + "\nLoại phòng: " + p.getLoaiPhong()
+                + "\nĐang ở / Sức chứa: " + occ + " / " + p.getSucChua()
+                + "\nĐơn giá/tháng: " + Theme.formatVnd(p.getDonGiaThang())
+                + "\nTình trạng: " + p.getTinhTrangPhong();
+        JOptionPane.showMessageDialog(this, info, "Thông tin phòng", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void editSelectedRoom() {
@@ -295,14 +295,14 @@ public class RoomManagementPanel extends JPanel {
         PHONG p = getSelectedRoom();
         if (p == null) return;
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Báº¡n cÃ³ cháº¯c muá»‘n xÃ³a phÃ²ng " + p.getMaPhong() + "?",
-                "XÃ¡c nháº­n xÃ³a", JOptionPane.YES_NO_OPTION);
+                "Bạn có chắc muốn xóa phòng " + p.getMaPhong() + "?",
+                "Xác nhận xóa", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) return;
         try {
             store.deleteRoom(p.getMaPhong());
-            JOptionPane.showMessageDialog(this, "ÄÃ£ xÃ³a phÃ²ng " + p.getMaPhong() + ".");
+            JOptionPane.showMessageDialog(this, "Đã xóa phòng " + p.getMaPhong() + ".");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "KhÃ´ng thá»ƒ xÃ³a", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Không thể xóa", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -311,11 +311,11 @@ public class RoomManagementPanel extends JPanel {
         JTextField codeField = new JTextField(isEdit ? editing.getMaPhong() : "");
         codeField.setEditable(!isEdit);
         JTextField nameField = new JTextField(isEdit ? editing.getTenPhong() : "");
-        JComboBox<String> areaBox = new JComboBox<>(new String[]{"TÃ²a nhÃ  A1 (Nam)", "TÃ²a nhÃ  A2 (Ná»¯)"});
-        JComboBox<String> typeBox = new JComboBox<>(new String[]{"Dá»‹ch vá»¥ 4 ngÆ°á»i", "TiÃªu chuáº©n 6 ngÆ°á»i", "TiÃªu chuáº©n 8 ngÆ°á»i"});
+        JComboBox<String> areaBox = new JComboBox<>(new String[]{"Tòa nhà A1 (Nam)", "Tòa nhà A2 (Nữ)"});
+        JComboBox<String> typeBox = new JComboBox<>(new String[]{"Dịch vụ 4 người", "Tiêu chuẩn 6 người", "Tiêu chuẩn 8 người"});
         JTextField capField = new JTextField(isEdit ? String.valueOf(editing.getSucChua()) : "4");
         JTextField priceField = new JTextField(isEdit ? editing.getDonGiaThang().toBigInteger().toString() : "320000");
-        JComboBox<String> statusBox = new JComboBox<>(new String[]{"CÃ²n chá»—", "Háº¿t chá»—"});
+        JComboBox<String> statusBox = new JComboBox<>(new String[]{"Còn chỗ", "Hết chỗ"});
 
         if (isEdit) {
             areaBox.setSelectedItem(editing.getTenKhu());
@@ -326,31 +326,31 @@ public class RoomManagementPanel extends JPanel {
         typeBox.addActionListener(e -> {
             if (!isEdit) {
                 String t = (String) typeBox.getSelectedItem();
-                if ("Dá»‹ch vá»¥ 4 ngÆ°á»i".equals(t)) { capField.setText("4"); priceField.setText("320000"); }
-                else if ("TiÃªu chuáº©n 6 ngÆ°á»i".equals(t)) { capField.setText("6"); priceField.setText("175000"); }
+                if ("Dịch vụ 4 người".equals(t)) { capField.setText("4"); priceField.setText("320000"); }
+                else if ("Tiêu chuẩn 6 người".equals(t)) { capField.setText("6"); priceField.setText("175000"); }
                 else { capField.setText("8"); priceField.setText("150000"); }
             }
         });
 
         JPanel form = new JPanel(new GridLayout(0, 2, 10, 8));
-        form.add(new JLabel("MÃ£ phÃ²ng (*):")); form.add(codeField);
-        form.add(new JLabel("TÃªn phÃ²ng:")); form.add(nameField);
-        form.add(new JLabel("Khu nhÃ :")); form.add(areaBox);
-        form.add(new JLabel("Loáº¡i phÃ²ng:")); form.add(typeBox);
-        form.add(new JLabel("Sá»©c chá»©a:")); form.add(capField);
-        form.add(new JLabel("ÄÆ¡n giÃ¡/thÃ¡ng (Ä‘):")); form.add(priceField);
-        form.add(new JLabel("TÃ¬nh tráº¡ng (SQL):")); form.add(statusBox);
+        form.add(new JLabel("Mã phòng (*):")); form.add(codeField);
+        form.add(new JLabel("Tên phòng:")); form.add(nameField);
+        form.add(new JLabel("Khu nhà:")); form.add(areaBox);
+        form.add(new JLabel("Loại phòng:")); form.add(typeBox);
+        form.add(new JLabel("Sức chứa:")); form.add(capField);
+        form.add(new JLabel("Đơn giá/tháng (đ):")); form.add(priceField);
+        form.add(new JLabel("Tình trạng (SQL):")); form.add(statusBox);
 
         int res = JOptionPane.showConfirmDialog(this, form,
-                isEdit ? "Chá»‰nh sá»­a phÃ²ng" : "ThÃªm phÃ²ng má»›i",
+                isEdit ? "Chỉnh sửa phòng" : "Thêm phòng mới",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) return;
 
         try {
             String maPhong = codeField.getText().trim();
-            String tenPhong = nameField.getText().trim().isEmpty() ? "PhÃ²ng " + maPhong : nameField.getText().trim();
+            String tenPhong = nameField.getText().trim().isEmpty() ? "Phòng " + maPhong : nameField.getText().trim();
             String tenKhu = (String) areaBox.getSelectedItem();
-            String gioiTinhKhu = tenKhu != null && tenKhu.contains("Ná»¯") ? "Ná»¯" : "Nam";
+            String gioiTinhKhu = tenKhu != null && tenKhu.contains("Nữ") ? "Nữ" : "Nam";
             int cap = Integer.parseInt(capField.getText().trim());
             BigDecimal price = new BigDecimal(priceField.getText().trim());
 
@@ -358,17 +358,17 @@ public class RoomManagementPanel extends JPanel {
                     (String) typeBox.getSelectedItem(), cap, price, (String) statusBox.getSelectedItem());
             if (isEdit) {
                 store.updateRoom(p);
-                JOptionPane.showMessageDialog(this, "ÄÃ£ cáº­p nháº­t phÃ²ng " + maPhong + ".");
+                JOptionPane.showMessageDialog(this, "Đã cập nhật phòng " + maPhong + ".");
             } else {
                 store.addRoom(p);
-                JOptionPane.showMessageDialog(this, "ÄÃ£ thÃªm phÃ²ng " + maPhong + ".");
+                JOptionPane.showMessageDialog(this, "Đã thêm phòng " + maPhong + ".");
             }
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Sá»©c chá»©a vÃ  Ä‘Æ¡n giÃ¡ pháº£i lÃ  sá»‘ há»£p lá»‡.",
-                    "Lá»—i nháº­p liá»‡u", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Sức chứa và đơn giá phải là số hợp lệ.",
+                    "Lỗi nhập liệu", JOptionPane.WARNING_MESSAGE);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "KhÃ´ng thá»ƒ lÆ°u", JOptionPane.WARNING_MESSAGE);
+                    "Không thể lưu", JOptionPane.WARNING_MESSAGE);
         }
     }
 }

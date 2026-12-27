@@ -12,8 +12,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Há»“ sÆ¡ cÃ¡ nhÃ¢n NhÃ¢n viÃªn â€” Ä‘á»“ng bá»™ Design System KTX UTT.
- * KhÃ´ng hiá»ƒn thá»‹ máº­t kháº©u dáº¡ng plain-text; há»— trá»£ cáº­p nháº­t SÄT vÃ  Ä‘á»•i máº­t kháº©u.
+ * Hồ sơ cá nhân Nhân viên — đồng bộ Design System KTX UTT.
+ * Không hiển thị mật khẩu dạng plain-text; hỗ trợ cập nhật SĐT và đổi mật khẩu.
  */
 public class StaffProfilePanel extends JPanel {
     private final DormDataStore store = DormDataStore.getInstance();
@@ -31,8 +31,8 @@ public class StaffProfilePanel extends JPanel {
         String maNV = session == null ? "NV01" : session.getId();
         NHANVIEN nv = store.getStaffById(maNV);
 
-        String fullName = nv != null ? nv.getHoTen() : (session == null ? "NhÃ¢n viÃªn" : session.getFullName());
-        String chucVu = nv != null ? nv.getChucVu() : (session == null ? "Ban quáº£n lÃ½ KTX" : session.getExtraInfo());
+        String fullName = nv != null ? nv.getHoTen() : (session == null ? "Nhân viên" : session.getFullName());
+        String chucVu = nv != null ? nv.getChucVu() : (session == null ? "Ban quản lý KTX" : session.getExtraInfo());
         String tenTK = nv != null ? nv.getTenTK() : (session == null ? "admin" : session.getUsername());
         String vaiTro = nv != null ? nv.getVaiTro() : (session == null ? "ADMIN" : session.getRole());
         String sdt = nv != null && nv.getSoDienThoai() != null ? nv.getSoDienThoai() : "";
@@ -43,7 +43,7 @@ public class StaffProfilePanel extends JPanel {
 
         JPanel head = new JPanel(new BorderLayout());
         head.setOpaque(false);
-        JLabel title = new JLabel("ThÃ´ng tin NhÃ¢n viÃªn (" + maNV + ")");
+        JLabel title = new JLabel("Thông tin Nhân viên (" + maNV + ")");
         title.setFont(new Font("SansSerif", Font.BOLD, 18));
         title.setForeground(Theme.TEXT_PRIMARY);
         head.add(title, BorderLayout.WEST);
@@ -53,29 +53,29 @@ public class StaffProfilePanel extends JPanel {
         form.setOpaque(false);
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
 
-        addRow(form, "MÃ£ nhÃ¢n viÃªn:", maNV, true);
-        addRow(form, "Há» vÃ  tÃªn:", fullName, true);
-        addRow(form, "TÃªn tÃ i khoáº£n:", tenTK, true);
-        addRow(form, "Chá»©c vá»¥:", chucVu, true);
-        addRow(form, "Vai trÃ² há»‡ thá»‘ng:", vaiTro, true);
+        addRow(form, "Mã nhân viên:", maNV, true);
+        addRow(form, "Họ và tên:", fullName, true);
+        addRow(form, "Tên tài khoản:", tenTK, true);
+        addRow(form, "Chức vụ:", chucVu, true);
+        addRow(form, "Vai trò hệ thống:", vaiTro, true);
 
-        phoneField = new RoundedTextField("Nháº­p sá»‘ Ä‘iá»‡n thoáº¡i");
+        phoneField = new RoundedTextField("Nhập số điện thoại");
         phoneField.setText(sdt);
         phoneField.setPreferredSize(new Dimension(0, 38));
-        addInputRow(form, "Sá»‘ Ä‘iá»‡n thoáº¡i:", phoneField, true);
+        addInputRow(form, "Số điện thoại:", phoneField, true);
 
         JPanel passRow = new JPanel(new GridLayout(1, 2, 16, 0));
         passRow.setOpaque(false);
         passRow.setBorder(new EmptyBorder(10, 0, 10, 0));
-        JLabel passLbl = new JLabel("Máº­t kháº©u:");
+        JLabel passLbl = new JLabel("Mật khẩu:");
         passLbl.setFont(Theme.FONT_SMALL);
         passLbl.setForeground(Theme.TEXT_MUTED);
         JPanel passRight = new JPanel(new BorderLayout(10, 0));
         passRight.setOpaque(false);
-        JLabel masked = new JLabel("â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢");
+        JLabel masked = new JLabel("••••••••");
         masked.setFont(Theme.FONT_LABEL);
         masked.setForeground(Theme.TEXT_PRIMARY);
-        JButton changePassBtn = Theme.createSoftButton("Äá»•i máº­t kháº©u", Theme.BLUSH_BG, Theme.ACCENT_DARK);
+        JButton changePassBtn = Theme.createSoftButton("Đổi mật khẩu", Theme.BLUSH_BG, Theme.ACCENT_DARK);
         changePassBtn.addActionListener(e -> openChangePasswordDialog(maNV));
         passRight.add(masked, BorderLayout.WEST);
         passRight.add(changePassBtn, BorderLayout.EAST);
@@ -85,17 +85,17 @@ public class StaffProfilePanel extends JPanel {
 
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         footer.setOpaque(false);
-        GradientButton saveBtn = new GradientButton("LÆ°u thay Ä‘á»•i", 12, 42, Theme.FONT_BUTTON_SM);
+        GradientButton saveBtn = new GradientButton("Lưu thay đổi", 12, 42, Theme.FONT_BUTTON_SM);
         saveBtn.setPreferredSize(new Dimension(165, 42));
         saveBtn.addActionListener(e -> {
             try {
                 store.updateStaffPhone(maNV, phoneField.getText().trim());
                 JOptionPane.showMessageDialog(this,
-                        "ÄÃ£ cáº­p nháº­t sá»‘ Ä‘iá»‡n thoáº¡i cá»§a " + fullName + "!",
-                        "Cáº­p nháº­t thÃ nh cÃ´ng", JOptionPane.INFORMATION_MESSAGE);
+                        "Đã cập nhật số điện thoại của " + fullName + "!",
+                        "Cập nhật thành công", JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(),
-                        "Dá»¯ liá»‡u khÃ´ng há»£p lá»‡", JOptionPane.WARNING_MESSAGE);
+                        "Dữ liệu không hợp lệ", JOptionPane.WARNING_MESSAGE);
             }
         });
         footer.add(saveBtn);
@@ -107,37 +107,37 @@ public class StaffProfilePanel extends JPanel {
     }
 
     private void openChangePasswordDialog(String maNV) {
-        RoundedPasswordField oldField = new RoundedPasswordField("Máº­t kháº©u hiá»‡n táº¡i");
-        RoundedPasswordField newField = new RoundedPasswordField("Máº­t kháº©u má»›i (>= 4 kÃ½ tá»±)");
-        RoundedPasswordField confirmField = new RoundedPasswordField("XÃ¡c nháº­n máº­t kháº©u má»›i");
+        RoundedPasswordField oldField = new RoundedPasswordField("Mật khẩu hiện tại");
+        RoundedPasswordField newField = new RoundedPasswordField("Mật khẩu mới (>= 4 ký tự)");
+        RoundedPasswordField confirmField = new RoundedPasswordField("Xác nhận mật khẩu mới");
         oldField.setPreferredSize(new Dimension(240, 38));
         newField.setPreferredSize(new Dimension(240, 38));
         confirmField.setPreferredSize(new Dimension(240, 38));
 
         JPanel form = new JPanel(new GridLayout(0, 2, 10, 8));
-        form.add(new JLabel("Máº­t kháº©u hiá»‡n táº¡i:")); form.add(oldField);
-        form.add(new JLabel("Máº­t kháº©u má»›i:")); form.add(newField);
-        form.add(new JLabel("Nháº­p láº¡i máº­t kháº©u má»›i:")); form.add(confirmField);
+        form.add(new JLabel("Mật khẩu hiện tại:")); form.add(oldField);
+        form.add(new JLabel("Mật khẩu mới:")); form.add(newField);
+        form.add(new JLabel("Nhập lại mật khẩu mới:")); form.add(confirmField);
 
         int res = JOptionPane.showConfirmDialog(this, form,
-                "Äá»•i máº­t kháº©u nhÃ¢n viÃªn", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+                "Đổi mật khẩu nhân viên", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) return;
 
         String oldP = new String(oldField.getPassword());
         String newP = new String(newField.getPassword());
         String confirmP = new String(confirmField.getPassword());
         if (!newP.equals(confirmP)) {
-            JOptionPane.showMessageDialog(this, "Máº­t kháº©u xÃ¡c nháº­n khÃ´ng khá»›p.",
-                    "Lá»—i", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Mật khẩu xác nhận không khớp.",
+                    "Lỗi", JOptionPane.WARNING_MESSAGE);
             return;
         }
         try {
             store.changeStaffPassword(maNV, oldP, newP);
-            JOptionPane.showMessageDialog(this, "Äá»•i máº­t kháº©u thÃ nh cÃ´ng!",
-                    "HoÃ n táº¥t", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Đổi mật khẩu thành công!",
+                    "Hoàn tất", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "KhÃ´ng thá»ƒ Ä‘á»•i máº­t kháº©u", JOptionPane.WARNING_MESSAGE);
+                    "Không thể đổi mật khẩu", JOptionPane.WARNING_MESSAGE);
         }
     }
 
