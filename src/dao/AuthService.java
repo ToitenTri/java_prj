@@ -16,6 +16,9 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Xử lý xác thực tài khoản theo 2 bảng SINHVIEN và NHANVIEN trong CSDL `hau`.
+ */
 public class AuthService {
 
     private static final Map<String, UserSession> DEMO_STUDENTS = new HashMap<>();
