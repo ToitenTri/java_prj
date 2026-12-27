@@ -2,8 +2,7 @@
 -- CSDL QUAN LY KY TUC XA UTT - BAN RUT GON 5 BANG
 -- Bang: PHONG, SINHVIEN, NHANVIEN, HOPDONG, HOADON
 -- =====================================================
-DROP DATABASE IF EXISTS hau;
-CREATE DATABASE hau CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS hau CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE hau;
 
 -- 1. PHONG (da gop khu nha + loai phong)

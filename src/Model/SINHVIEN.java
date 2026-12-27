@@ -2,6 +2,7 @@ package Model;
 
 import java.math.BigDecimal;
 
+/** Hồ sơ sinh viên gồm thông tin học tập, liên hệ, diện ưu tiên và tài khoản. */
 public class SINHVIEN {
          String MaSV;
          String HoTen;
@@ -11,6 +12,7 @@ public class SINHVIEN {
          String Lop;
          String Khoa;
          String DoiTuongUuTien;
+         // Tỷ lệ miễn giảm theo phần trăm, chẳng hạn 50 là giảm 50%.
          BigDecimal TyLeMienGiam;
          String MatKhau;
 

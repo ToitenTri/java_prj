@@ -3,7 +3,7 @@ package ui;
 import Model.HOPDONG;
 import Model.PHONG;
 import Model.SINHVIEN;
-import model.UserSession;
+import Model.UserSession;
 import ui.Theme.GradientButton;
 import ui.Theme.RoundedCardPanel;
 import ui.Theme.RoundedTextField;
@@ -19,9 +19,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Giao diện Quản lý hợp đồng đồng bộ Design System KTX UTT.
- * Hỗ trợ đủ 4 trạng thái chuẩn SQL: Chờ duyệt / Đã duyệt / Hết hạn / Từ chối,
- * cùng quy trình Duyệt & Xếp phòng kiểm tra giới tính khu + sức chứa.
+ * Giao diá»‡n Quáº£n lÃ½ há»£p Ä‘á»“ng Ä‘á»“ng bá»™ Design System KTX UTT.
+ * Há»— trá»£ Ä‘á»§ 4 tráº¡ng thÃ¡i chuáº©n SQL: Chá» duyá»‡t / ÄÃ£ duyá»‡t / Háº¿t háº¡n / Tá»« chá»‘i,
+ * cÃ¹ng quy trÃ¬nh Duyá»‡t & Xáº¿p phÃ²ng kiá»ƒm tra giá»›i tÃ­nh khu + sá»©c chá»©a.
  */
 public class ContractManagementPanel extends JPanel {
     private final DormDataStore store = DormDataStore.getInstance();
@@ -65,14 +65,14 @@ public class ContractManagementPanel extends JPanel {
         JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         left.setOpaque(false);
 
-        searchField = new RoundedTextField("Tìm mã HĐ, mã SV, mã phòng...");
+        searchField = new RoundedTextField("TÃ¬m mÃ£ HÄ, mÃ£ SV, mÃ£ phÃ²ng...");
         searchField.setPreferredSize(new Dimension(225, 36));
 
-        semesterFilter = Theme.createComboBox(new String[]{"Tất cả học kỳ", "HK1", "HK2", "HK hè"});
+        semesterFilter = Theme.createComboBox(new String[]{"Táº¥t cáº£ há»c ká»³", "HK1", "HK2", "HK hÃ¨"});
         semesterFilter.setPreferredSize(new Dimension(130, 36));
 
         statusFilter = Theme.createComboBox(new String[]{
-                "Tất cả trạng thái", "Đã duyệt", "Chờ duyệt", "Hết hạn", "Từ chối"
+                "Táº¥t cáº£ tráº¡ng thÃ¡i", "ÄÃ£ duyá»‡t", "Chá» duyá»‡t", "Háº¿t háº¡n", "Tá»« chá»‘i"
         });
         statusFilter.setPreferredSize(new Dimension(145, 36));
 
@@ -80,11 +80,11 @@ public class ContractManagementPanel extends JPanel {
         left.add(semesterFilter);
         left.add(statusFilter);
 
-        GradientButton addBtn = new GradientButton("+ Tạo đơn đăng ký", 12, 36, Theme.FONT_BUTTON_SM);
+        GradientButton addBtn = new GradientButton("+ Táº¡o Ä‘Æ¡n Ä‘Äƒng kÃ½", 12, 36, Theme.FONT_BUTTON_SM);
         addBtn.setPreferredSize(new Dimension(160, 36));
         addBtn.setEnabled(canManage);
         if (!canManage) {
-            addBtn.setToolTipText("Chỉ vai trò ADMIN hoặc HOSO mới được tạo/duyệt hợp đồng.");
+            addBtn.setToolTipText("Chá»‰ vai trÃ² ADMIN hoáº·c HOSO má»›i Ä‘Æ°á»£c táº¡o/duyá»‡t há»£p Ä‘á»“ng.");
         }
         addBtn.addActionListener(e -> showRegisterDialog());
 
@@ -110,10 +110,10 @@ public class ContractManagementPanel extends JPanel {
         stats.setOpaque(false);
         stats.setPreferredSize(new Dimension(0, 92));
 
-        totalCard = new StatCard("Tổng hợp đồng", "00", "Toàn bộ hồ sơ", Theme.CORAL_PINK);
-        approvedCard = new StatCard("Đã duyệt", "00", "Đang hiệu lực ở KTX", Theme.SUCCESS_GREEN);
-        pendingCard = new StatCard("Chờ duyệt", "00", "Cần xếp phòng", Theme.APRICOT);
-        rejectedCard = new StatCard("Từ chối / Hết hạn", "00", "Đã đóng hồ sơ", Theme.ERROR_RED);
+        totalCard = new StatCard("Tá»•ng há»£p Ä‘á»“ng", "00", "ToÃ n bá»™ há»“ sÆ¡", Theme.CORAL_PINK);
+        approvedCard = new StatCard("ÄÃ£ duyá»‡t", "00", "Äang hiá»‡u lá»±c á»Ÿ KTX", Theme.SUCCESS_GREEN);
+        pendingCard = new StatCard("Chá» duyá»‡t", "00", "Cáº§n xáº¿p phÃ²ng", Theme.APRICOT);
+        rejectedCard = new StatCard("Tá»« chá»‘i / Háº¿t háº¡n", "00", "ÄÃ£ Ä‘Ã³ng há»“ sÆ¡", Theme.ERROR_RED);
 
         stats.add(totalCard);
         stats.add(approvedCard);
@@ -130,7 +130,7 @@ public class ContractManagementPanel extends JPanel {
         card.setLayout(new BorderLayout(0, 8));
         card.setBorder(new EmptyBorder(14, 16, 14, 16));
 
-        String[] cols = {"Mã HĐ", "Mã SV", "Phòng", "Học kỳ", "Năm học", "Bắt đầu", "Kết thúc", "Miễn giảm", "Trạng thái"};
+        String[] cols = {"MÃ£ HÄ", "MÃ£ SV", "PhÃ²ng", "Há»c ká»³", "NÄƒm há»c", "Báº¯t Ä‘áº§u", "Káº¿t thÃºc", "Miá»…n giáº£m", "Tráº¡ng thÃ¡i"};
         tableModel = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
         };
@@ -177,10 +177,10 @@ public class ContractManagementPanel extends JPanel {
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         actions.setOpaque(false);
 
-        JButton viewBtn = Theme.createSoftButton("Xem chi tiết", Theme.BLUSH_BG, Theme.TEXT_PRIMARY);
-        JButton approveBtn = Theme.createSoftButton("Duyệt & xếp phòng", Theme.PILL_GREEN_BG, Theme.PILL_GREEN_FG);
-        JButton rejectBtn = Theme.createSoftButton("Từ chối", Theme.PILL_RED_BG, Theme.PILL_RED_FG);
-        JButton endBtn = Theme.createSoftButton("Kết thúc HĐ", Theme.PILL_GRAY_BG, Theme.PILL_GRAY_FG);
+        JButton viewBtn = Theme.createSoftButton("Xem chi tiáº¿t", Theme.BLUSH_BG, Theme.TEXT_PRIMARY);
+        JButton approveBtn = Theme.createSoftButton("Duyá»‡t & xáº¿p phÃ²ng", Theme.PILL_GREEN_BG, Theme.PILL_GREEN_FG);
+        JButton rejectBtn = Theme.createSoftButton("Tá»« chá»‘i", Theme.PILL_RED_BG, Theme.PILL_RED_FG);
+        JButton endBtn = Theme.createSoftButton("Káº¿t thÃºc HÄ", Theme.PILL_GRAY_BG, Theme.PILL_GRAY_FG);
 
         approveBtn.setEnabled(canManage);
         rejectBtn.setEnabled(canManage);
@@ -207,8 +207,8 @@ public class ContractManagementPanel extends JPanel {
         List<HOPDONG> all = store.getAllContracts();
         int approved = 0, pending = 0, closed = 0;
         for (HOPDONG hd : all) {
-            if ("Đã duyệt".equals(hd.getTrangThai())) approved++;
-            else if ("Chờ duyệt".equals(hd.getTrangThai())) pending++;
+            if ("ÄÃ£ duyá»‡t".equals(hd.getTrangThai())) approved++;
+            else if ("Chá» duyá»‡t".equals(hd.getTrangThai())) pending++;
             else closed++;
         }
         totalCard.setValue(String.format("%02d", all.size()));
@@ -229,8 +229,8 @@ public class ContractManagementPanel extends JPanel {
                     || hd.getMaHD().toLowerCase().contains(kw)
                     || hd.getMaSV().toLowerCase().contains(kw)
                     || (hd.getMaPhong() != null && hd.getMaPhong().toLowerCase().contains(kw));
-            boolean matchSem = sem == null || "Tất cả học kỳ".equals(sem) || sem.equals(hd.getHocKy());
-            boolean matchSt = status == null || "Tất cả trạng thái".equals(status) || status.equals(hd.getTrangThai());
+            boolean matchSem = sem == null || "Táº¥t cáº£ há»c ká»³".equals(sem) || sem.equals(hd.getHocKy());
+            boolean matchSt = status == null || "Táº¥t cáº£ tráº¡ng thÃ¡i".equals(status) || status.equals(hd.getTrangThai());
             if (matchKw && matchSem && matchSt) {
                 result.add(hd);
             }
@@ -252,11 +252,11 @@ public class ContractManagementPanel extends JPanel {
             tableModel.addRow(new Object[]{
                     hd.getMaHD(),
                     hd.getMaSV(),
-                    hd.getMaPhong() == null ? "—" : hd.getMaPhong(),
+                    hd.getMaPhong() == null ? "â€”" : hd.getMaPhong(),
                     hd.getHocKy(),
                     hd.getNamHoc(),
-                    hd.getNgayBatDau() == null ? "—" : hd.getNgayBatDau().toString(),
-                    hd.getNgayKetThuc() == null ? "—" : hd.getNgayKetThuc().toString(),
+                    hd.getNgayBatDau() == null ? "â€”" : hd.getNgayBatDau().toString(),
+                    hd.getNgayKetThuc() == null ? "â€”" : hd.getNgayKetThuc().toString(),
                     mg,
                     hd.getTrangThai()
             });
@@ -267,8 +267,8 @@ public class ContractManagementPanel extends JPanel {
     private HOPDONG getSelectedContract() {
         int row = contractTable.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn một hợp đồng trong bảng.",
-                    "Chưa chọn dòng", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Vui lÃ²ng chá»n má»™t há»£p Ä‘á»“ng trong báº£ng.",
+                    "ChÆ°a chá»n dÃ²ng", JOptionPane.WARNING_MESSAGE);
             return null;
         }
         String maHD = String.valueOf(tableModel.getValueAt(row, 0));
@@ -282,54 +282,54 @@ public class ContractManagementPanel extends JPanel {
         HOPDONG hd = getSelectedContract();
         if (hd == null) return;
         SINHVIEN sv = store.getStudentById(hd.getMaSV());
-        String info = "Mã hợp đồng: " + hd.getMaHD()
-                + "\nSinh viên: " + hd.getMaSV() + (sv != null ? " — " + sv.getHoTen() + " (" + sv.getGioiTinh() + ")" : "")
-                + "\nMã phòng: " + (hd.getMaPhong() == null ? "Chưa xếp" : hd.getMaPhong())
-                + "\nNhân viên duyệt: " + (hd.getMaNV() == null ? "—" : hd.getMaNV())
-                + "\nHọc kỳ / Năm học: " + hd.getHocKy() + " / " + hd.getNamHoc()
-                + "\nThời hạn: " + (hd.getNgayBatDau() == null ? "—" : hd.getNgayBatDau())
-                + " → " + (hd.getNgayKetThuc() == null ? "—" : hd.getNgayKetThuc())
-                + "\nTiền cọc: " + Theme.formatVnd(hd.getTienCoc())
-                + "\nMiễn giảm áp dụng: " + hd.getTyLeMienGiamApDung().stripTrailingZeros().toPlainString() + "%"
-                + "\nTrạng thái: " + hd.getTrangThai();
-        JOptionPane.showMessageDialog(this, info, "Chi tiết hợp đồng", JOptionPane.INFORMATION_MESSAGE);
+        String info = "MÃ£ há»£p Ä‘á»“ng: " + hd.getMaHD()
+                + "\nSinh viÃªn: " + hd.getMaSV() + (sv != null ? " â€” " + sv.getHoTen() + " (" + sv.getGioiTinh() + ")" : "")
+                + "\nMÃ£ phÃ²ng: " + (hd.getMaPhong() == null ? "ChÆ°a xáº¿p" : hd.getMaPhong())
+                + "\nNhÃ¢n viÃªn duyá»‡t: " + (hd.getMaNV() == null ? "â€”" : hd.getMaNV())
+                + "\nHá»c ká»³ / NÄƒm há»c: " + hd.getHocKy() + " / " + hd.getNamHoc()
+                + "\nThá»i háº¡n: " + (hd.getNgayBatDau() == null ? "â€”" : hd.getNgayBatDau())
+                + " â†’ " + (hd.getNgayKetThuc() == null ? "â€”" : hd.getNgayKetThuc())
+                + "\nTiá»n cá»c: " + Theme.formatVnd(hd.getTienCoc())
+                + "\nMiá»…n giáº£m Ã¡p dá»¥ng: " + hd.getTyLeMienGiamApDung().stripTrailingZeros().toPlainString() + "%"
+                + "\nTráº¡ng thÃ¡i: " + hd.getTrangThai();
+        JOptionPane.showMessageDialog(this, info, "Chi tiáº¿t há»£p Ä‘á»“ng", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void showRegisterDialog() {
         List<SINHVIEN> students = store.getAllStudents();
         JComboBox<String> svBox = new JComboBox<>();
         for (SINHVIEN sv : students) {
-            svBox.addItem(sv.getMaSV() + " — " + sv.getHoTen());
+            svBox.addItem(sv.getMaSV() + " â€” " + sv.getHoTen());
         }
-        JComboBox<String> hkBox = new JComboBox<>(new String[]{"HK1", "HK2", "HK hè"});
+        JComboBox<String> hkBox = new JComboBox<>(new String[]{"HK1", "HK2", "HK hÃ¨"});
         JComboBox<String> yearBox = new JComboBox<>(new String[]{"2026-2027", "2027-2028"});
 
         JPanel form = new JPanel(new GridLayout(0, 2, 10, 8));
-        form.add(new JLabel("Sinh viên:")); form.add(svBox);
-        form.add(new JLabel("Học kỳ:")); form.add(hkBox);
-        form.add(new JLabel("Năm học:")); form.add(yearBox);
+        form.add(new JLabel("Sinh viÃªn:")); form.add(svBox);
+        form.add(new JLabel("Há»c ká»³:")); form.add(hkBox);
+        form.add(new JLabel("NÄƒm há»c:")); form.add(yearBox);
 
         int res = JOptionPane.showConfirmDialog(this, form,
-                "Tạo đơn đăng ký mới", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+                "Táº¡o Ä‘Æ¡n Ä‘Äƒng kÃ½ má»›i", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) return;
 
         try {
             String selected = (String) svBox.getSelectedItem();
             if (selected == null) return;
-            String maSV = selected.split(" — ")[0];
+            String maSV = selected.split(" â€” ")[0];
             String newId = store.registerContract(maSV, (String) hkBox.getSelectedItem(), (String) yearBox.getSelectedItem());
-            JOptionPane.showMessageDialog(this, "Đã tạo đơn đăng ký " + newId + " (trạng thái: Chờ duyệt).");
+            JOptionPane.showMessageDialog(this, "ÄÃ£ táº¡o Ä‘Æ¡n Ä‘Äƒng kÃ½ " + newId + " (tráº¡ng thÃ¡i: Chá» duyá»‡t).");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Không thể tạo đơn", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "KhÃ´ng thá»ƒ táº¡o Ä‘Æ¡n", JOptionPane.WARNING_MESSAGE);
         }
     }
 
     private void approveSelectedContract() {
         HOPDONG hd = getSelectedContract();
         if (hd == null) return;
-        if (!"Chờ duyệt".equals(hd.getTrangThai())) {
-            JOptionPane.showMessageDialog(this, "Chỉ có thể duyệt hợp đồng đang ở trạng thái 'Chờ duyệt'.",
-                    "Không hợp lệ", JOptionPane.WARNING_MESSAGE);
+        if (!"Chá» duyá»‡t".equals(hd.getTrangThai())) {
+            JOptionPane.showMessageDialog(this, "Chá»‰ cÃ³ thá»ƒ duyá»‡t há»£p Ä‘á»“ng Ä‘ang á»Ÿ tráº¡ng thÃ¡i 'Chá» duyá»‡t'.",
+                    "KhÃ´ng há»£p lá»‡", JOptionPane.WARNING_MESSAGE);
             return;
         }
         SINHVIEN sv = store.getStudentById(hd.getMaSV());
@@ -339,13 +339,13 @@ public class ContractManagementPanel extends JPanel {
         for (PHONG p : store.getAllRooms()) {
             int occ = store.countOccupants(p.getMaPhong());
             boolean sameGender = svGender.isEmpty() || svGender.equalsIgnoreCase(p.getGioiTinhKhu());
-            if (sameGender && occ < p.getSucChua() && "Còn chỗ".equals(p.getTinhTrangPhong())) {
+            if (sameGender && occ < p.getSucChua() && "CÃ²n chá»—".equals(p.getTinhTrangPhong())) {
                 roomBox.addItem(p.getMaPhong() + " (" + p.getLoaiPhong() + " - " + occ + "/" + p.getSucChua() + ")");
             }
         }
         if (roomBox.getItemCount() == 0) {
-            JOptionPane.showMessageDialog(this, "Hiện không còn phòng phù hợp giới tính " + svGender + " còn chỗ trống.",
-                    "Hết phòng phù hợp", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Hiá»‡n khÃ´ng cÃ²n phÃ²ng phÃ¹ há»£p giá»›i tÃ­nh " + svGender + " cÃ²n chá»— trá»‘ng.",
+                    "Háº¿t phÃ²ng phÃ¹ há»£p", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -367,15 +367,15 @@ public class ContractManagementPanel extends JPanel {
         }
 
         JPanel form = new JPanel(new GridLayout(0, 2, 10, 8));
-        form.add(new JLabel("Hợp đồng / SV:"));
-        form.add(new JLabel(hd.getMaHD() + " — " + hd.getMaSV() + " (" + svGender + ")"));
-        form.add(new JLabel("Chọn phòng:")); form.add(roomBox);
-        form.add(new JLabel("Ngày bắt đầu (yyyy-MM-dd):")); form.add(startField);
-        form.add(new JLabel("Ngày kết thúc (yyyy-MM-dd):")); form.add(endField);
-        form.add(new JLabel("Tiền cọc (đ):")); form.add(depositField);
+        form.add(new JLabel("Há»£p Ä‘á»“ng / SV:"));
+        form.add(new JLabel(hd.getMaHD() + " â€” " + hd.getMaSV() + " (" + svGender + ")"));
+        form.add(new JLabel("Chá»n phÃ²ng:")); form.add(roomBox);
+        form.add(new JLabel("NgÃ y báº¯t Ä‘áº§u (yyyy-MM-dd):")); form.add(startField);
+        form.add(new JLabel("NgÃ y káº¿t thÃºc (yyyy-MM-dd):")); form.add(endField);
+        form.add(new JLabel("Tiá»n cá»c (Ä‘):")); form.add(depositField);
 
         int res = JOptionPane.showConfirmDialog(this, form,
-                "Duyệt hợp đồng & xếp phòng", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+                "Duyá»‡t há»£p Ä‘á»“ng & xáº¿p phÃ²ng", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) return;
 
         try {
@@ -387,50 +387,51 @@ public class ContractManagementPanel extends JPanel {
 
             store.approveContract(hd.getMaHD(), maPhong, maNV, start, end, deposit);
             JOptionPane.showMessageDialog(this,
-                    "Đã duyệt hợp đồng " + hd.getMaHD() + " và xếp vào phòng " + maPhong + ".");
+                    "ÄÃ£ duyá»‡t há»£p Ä‘á»“ng " + hd.getMaHD() + " vÃ  xáº¿p vÃ o phÃ²ng " + maPhong + ".");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Không thể duyệt", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "KhÃ´ng thá»ƒ duyá»‡t", JOptionPane.WARNING_MESSAGE);
         }
     }
 
     private void rejectSelectedContract() {
         HOPDONG hd = getSelectedContract();
         if (hd == null) return;
-        if (!"Chờ duyệt".equals(hd.getTrangThai())) {
-            JOptionPane.showMessageDialog(this, "Chỉ có thể từ chối hợp đồng đang 'Chờ duyệt'.",
-                    "Không hợp lệ", JOptionPane.WARNING_MESSAGE);
+        if (!"Chá» duyá»‡t".equals(hd.getTrangThai())) {
+            JOptionPane.showMessageDialog(this, "Chá»‰ cÃ³ thá»ƒ tá»« chá»‘i há»£p Ä‘á»“ng Ä‘ang 'Chá» duyá»‡t'.",
+                    "KhÃ´ng há»£p lá»‡", JOptionPane.WARNING_MESSAGE);
             return;
         }
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Xác nhận từ chối hợp đồng " + hd.getMaHD() + "?",
-                "Từ chối hợp đồng", JOptionPane.YES_NO_OPTION);
+                "XÃ¡c nháº­n tá»« chá»‘i há»£p Ä‘á»“ng " + hd.getMaHD() + "?",
+                "Tá»« chá»‘i há»£p Ä‘á»“ng", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) return;
         try {
             String maNV = session == null ? "NV01" : session.getId();
             store.rejectContract(hd.getMaHD(), maNV);
-            JOptionPane.showMessageDialog(this, "Đã từ chối hợp đồng " + hd.getMaHD() + ".");
+            JOptionPane.showMessageDialog(this, "ÄÃ£ tá»« chá»‘i há»£p Ä‘á»“ng " + hd.getMaHD() + ".");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Lá»—i", JOptionPane.WARNING_MESSAGE);
         }
     }
 
     private void endSelectedContract() {
         HOPDONG hd = getSelectedContract();
         if (hd == null) return;
-        if (!"Đã duyệt".equals(hd.getTrangThai())) {
-            JOptionPane.showMessageDialog(this, "Chỉ có thể kết thúc hợp đồng đang 'Đã duyệt'.",
-                    "Không hợp lệ", JOptionPane.WARNING_MESSAGE);
+        if (!"ÄÃ£ duyá»‡t".equals(hd.getTrangThai())) {
+            JOptionPane.showMessageDialog(this, "Chá»‰ cÃ³ thá»ƒ káº¿t thÃºc há»£p Ä‘á»“ng Ä‘ang 'ÄÃ£ duyá»‡t'.",
+                    "KhÃ´ng há»£p lá»‡", JOptionPane.WARNING_MESSAGE);
             return;
         }
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Kết thúc hợp đồng " + hd.getMaHD() + " và trả lại chỗ trống phòng " + hd.getMaPhong() + "?",
-                "Kết thúc hợp đồng", JOptionPane.YES_NO_OPTION);
+                "Káº¿t thÃºc há»£p Ä‘á»“ng " + hd.getMaHD() + " vÃ  tráº£ láº¡i chá»— trá»‘ng phÃ²ng " + hd.getMaPhong() + "?",
+                "Káº¿t thÃºc há»£p Ä‘á»“ng", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) return;
         try {
             store.endContract(hd.getMaHD());
-            JOptionPane.showMessageDialog(this, "Đã kết thúc hợp đồng " + hd.getMaHD() + " (trạng thái: Hết hạn).");
+            JOptionPane.showMessageDialog(this, "ÄÃ£ káº¿t thÃºc há»£p Ä‘á»“ng " + hd.getMaHD() + " (tráº¡ng thÃ¡i: Háº¿t háº¡n).");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Lá»—i", JOptionPane.WARNING_MESSAGE);
         }
     }
 }
+

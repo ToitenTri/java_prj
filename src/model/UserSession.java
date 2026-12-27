@@ -1,9 +1,10 @@
-package model;
+package Model;
 
 /**
  * Lưu thông tin phiên đăng nhập hiện tại của Sinh viên hoặc Nhân viên KTX.
  */
 public class UserSession {
+    /** Phân biệt đăng nhập sinh viên bằng mã sinh viên và đăng nhập nhân viên bằng tên tài khoản. */
     public enum AccountType {
         SINH_VIEN,
         NHAN_VIEN

@@ -3,9 +3,11 @@ package Model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/** Biểu diễn đơn đăng ký nội trú và hợp đồng sau khi được duyệt. */
 public class HOPDONG {
      String MaHD;
      String MaSV;
+     // Đơn chờ duyệt có thể chưa có phòng và nhân viên xử lý.
      String MaPhong;
      String MaNV;
      String HocKy;
@@ -13,6 +15,7 @@ public class HOPDONG {
      LocalDate NgayBatDau;
      LocalDate NgayKetThuc;
      BigDecimal TienCoc;
+     // Mức miễn giảm lưu riêng trên hợp đồng để dùng khi lập hóa đơn.
      BigDecimal TyLeMienGiamApDung;
      String TrangThai;
 

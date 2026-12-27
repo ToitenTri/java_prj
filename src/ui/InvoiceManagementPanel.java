@@ -2,7 +2,7 @@ package ui;
 
 import Model.HOADON;
 import Model.HOPDONG;
-import model.UserSession;
+import Model.UserSession;
 import ui.Theme.GradientButton;
 import ui.Theme.RoundedCardPanel;
 import ui.Theme.RoundedTextField;
@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Giao diện Quản lý hóa đơn Điện - Nước đồng bộ Design System KTX UTT.
- * Tính tiền trực tiếp bằng HOADONDAO.tinhTien (điện 3.000đ/kWh, nước 10.000đ/m³ chia theo sức chứa).
+ * Giao diá»‡n Quáº£n lÃ½ hÃ³a Ä‘Æ¡n Äiá»‡n - NÆ°á»›c Ä‘á»“ng bá»™ Design System KTX UTT.
+ * TÃ­nh tiá»n trá»±c tiáº¿p báº±ng HOADONDAO.tinhTien (Ä‘iá»‡n 3.000Ä‘/kWh, nÆ°á»›c 10.000Ä‘/mÂ³ chia theo sá»©c chá»©a).
  */
 public class InvoiceManagementPanel extends JPanel {
     private final DormDataStore store = DormDataStore.getInstance();
@@ -62,14 +62,14 @@ public class InvoiceManagementPanel extends JPanel {
         JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         left.setOpaque(false);
 
-        searchField = new RoundedTextField("Tìm mã hóa đơn, mã hợp đồng...");
+        searchField = new RoundedTextField("TÃ¬m mÃ£ hÃ³a Ä‘Æ¡n, mÃ£ há»£p Ä‘á»“ng...");
         searchField.setPreferredSize(new Dimension(235, 36));
 
-        periodFilter = Theme.createComboBox(new String[]{"Tất cả kỳ"});
+        periodFilter = Theme.createComboBox(new String[]{"Táº¥t cáº£ ká»³"});
         periodFilter.setPreferredSize(new Dimension(125, 36));
 
         statusFilter = Theme.createComboBox(new String[]{
-                "Tất cả trạng thái", "Đã thanh toán", "Chưa thanh toán"
+                "Táº¥t cáº£ tráº¡ng thÃ¡i", "ÄÃ£ thanh toÃ¡n", "ChÆ°a thanh toÃ¡n"
         });
         statusFilter.setPreferredSize(new Dimension(150, 36));
 
@@ -77,11 +77,11 @@ public class InvoiceManagementPanel extends JPanel {
         left.add(periodFilter);
         left.add(statusFilter);
 
-        GradientButton addBtn = new GradientButton("+ Lập hóa đơn", 12, 36, Theme.FONT_BUTTON_SM);
+        GradientButton addBtn = new GradientButton("+ Láº­p hÃ³a Ä‘Æ¡n", 12, 36, Theme.FONT_BUTTON_SM);
         addBtn.setPreferredSize(new Dimension(145, 36));
         addBtn.setEnabled(canManage);
         if (!canManage) {
-            addBtn.setToolTipText("Chỉ vai trò ADMIN hoặc THUNGAN mới được lập/thu tiền hóa đơn.");
+            addBtn.setToolTipText("Chá»‰ vai trÃ² ADMIN hoáº·c THUNGAN má»›i Ä‘Æ°á»£c láº­p/thu tiá»n hÃ³a Ä‘Æ¡n.");
         }
         addBtn.addActionListener(e -> showCreateInvoiceDialog());
 
@@ -103,10 +103,10 @@ public class InvoiceManagementPanel extends JPanel {
         stats.setOpaque(false);
         stats.setPreferredSize(new Dimension(0, 92));
 
-        totalCard = new StatCard("Tổng hóa đơn", "00", "Theo dữ liệu KTX", Theme.CORAL_PINK);
-        paidCard = new StatCard("Đã thanh toán", "00", "Hoàn tất nộp tiền", Theme.SUCCESS_GREEN);
-        unpaidCard = new StatCard("Chưa thanh toán", "00", "Cần thu tiền mặt", Theme.ERROR_RED);
-        revenueCard = new StatCard("Tổng đã thu", "0 đ", "Tiền phòng + điện + nước", Theme.APRICOT);
+        totalCard = new StatCard("Tá»•ng hÃ³a Ä‘Æ¡n", "00", "Theo dá»¯ liá»‡u KTX", Theme.CORAL_PINK);
+        paidCard = new StatCard("ÄÃ£ thanh toÃ¡n", "00", "HoÃ n táº¥t ná»™p tiá»n", Theme.SUCCESS_GREEN);
+        unpaidCard = new StatCard("ChÆ°a thanh toÃ¡n", "00", "Cáº§n thu tiá»n máº·t", Theme.ERROR_RED);
+        revenueCard = new StatCard("Tá»•ng Ä‘Ã£ thu", "0 Ä‘", "Tiá»n phÃ²ng + Ä‘iá»‡n + nÆ°á»›c", Theme.APRICOT);
 
         stats.add(totalCard);
         stats.add(paidCard);
@@ -123,7 +123,7 @@ public class InvoiceManagementPanel extends JPanel {
         card.setLayout(new BorderLayout(0, 8));
         card.setBorder(new EmptyBorder(14, 16, 14, 16));
 
-        String[] cols = {"Mã HĐơn", "Mã HĐ", "Kỳ", "Tiền phòng", "Điện", "Nước", "Tổng tiền", "Hạn nộp", "Trạng thái"};
+        String[] cols = {"MÃ£ HÄÆ¡n", "MÃ£ HÄ", "Ká»³", "Tiá»n phÃ²ng", "Äiá»‡n", "NÆ°á»›c", "Tá»•ng tiá»n", "Háº¡n ná»™p", "Tráº¡ng thÃ¡i"};
         tableModel = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
         };
@@ -141,17 +141,17 @@ public class InvoiceManagementPanel extends JPanel {
         JPanel footer = new JPanel(new BorderLayout());
         footer.setOpaque(false);
 
-        JLabel formulaNote = new JLabel("Đơn giá: Điện 3.000 đ/kWh • Nước 10.000 đ/m³ (chia đều theo sức chứa phòng)");
+        JLabel formulaNote = new JLabel("ÄÆ¡n giÃ¡: Äiá»‡n 3.000 Ä‘/kWh â€¢ NÆ°á»›c 10.000 Ä‘/mÂ³ (chia Ä‘á»u theo sá»©c chá»©a phÃ²ng)");
         formulaNote.setFont(new Font("SansSerif", Font.PLAIN, 11));
         formulaNote.setForeground(Theme.TEXT_MUTED);
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         actions.setOpaque(false);
-        JButton viewBtn = Theme.createSoftButton("Xem chi tiết", Theme.BLUSH_BG, Theme.TEXT_PRIMARY);
-        JButton payBtn = Theme.createSoftButton("Xác nhận đã thu", Theme.PILL_GREEN_BG, Theme.PILL_GREEN_FG);
+        JButton viewBtn = Theme.createSoftButton("Xem chi tiáº¿t", Theme.BLUSH_BG, Theme.TEXT_PRIMARY);
+        JButton payBtn = Theme.createSoftButton("XÃ¡c nháº­n Ä‘Ã£ thu", Theme.PILL_GREEN_BG, Theme.PILL_GREEN_FG);
         payBtn.setEnabled(canManage);
         if (!canManage) {
-            payBtn.setToolTipText("Chỉ vai trò ADMIN hoặc THUNGAN mới được xác nhận thanh toán.");
+            payBtn.setToolTipText("Chá»‰ vai trÃ² ADMIN hoáº·c THUNGAN má»›i Ä‘Æ°á»£c xÃ¡c nháº­n thanh toÃ¡n.");
         }
 
         viewBtn.addActionListener(e -> showSelectedInvoice());
@@ -174,7 +174,7 @@ public class InvoiceManagementPanel extends JPanel {
             if (h.getKyHoaDon() != null) periods.add(h.getKyHoaDon());
         }
         periodFilter.removeAllItems();
-        periodFilter.addItem("Tất cả kỳ");
+        periodFilter.addItem("Táº¥t cáº£ ká»³");
         for (String p : periods) periodFilter.addItem(p);
         if (prev != null) periodFilter.setSelectedItem(prev);
     }
@@ -186,7 +186,7 @@ public class InvoiceManagementPanel extends JPanel {
         int paid = 0, unpaid = 0;
         BigDecimal revenue = BigDecimal.ZERO;
         for (HOADON h : all) {
-            if ("Đã thanh toán".equals(h.getTrangThaiThanhToan())) {
+            if ("ÄÃ£ thanh toÃ¡n".equals(h.getTrangThaiThanhToan())) {
                 paid++;
                 revenue = revenue.add(h.getTongTien());
             } else {
@@ -210,8 +210,8 @@ public class InvoiceManagementPanel extends JPanel {
             boolean matchKw = kw.isEmpty()
                     || h.getMaHoaDon().toLowerCase().contains(kw)
                     || h.getMaHD().toLowerCase().contains(kw);
-            boolean matchPeriod = period == null || "Tất cả kỳ".equals(period) || period.equals(h.getKyHoaDon());
-            boolean matchSt = status == null || "Tất cả trạng thái".equals(status) || status.equals(h.getTrangThaiThanhToan());
+            boolean matchPeriod = period == null || "Táº¥t cáº£ ká»³".equals(period) || period.equals(h.getKyHoaDon());
+            boolean matchSt = status == null || "Táº¥t cáº£ tráº¡ng thÃ¡i".equals(status) || status.equals(h.getTrangThaiThanhToan());
             if (matchKw && matchPeriod && matchSt) {
                 tableModel.addRow(new Object[]{
                         h.getMaHoaDon(),
@@ -221,7 +221,7 @@ public class InvoiceManagementPanel extends JPanel {
                         Theme.formatVnd(h.getTienDien()),
                         Theme.formatVnd(h.getTienNuoc()),
                         Theme.formatVnd(h.getTongTien()),
-                        h.getHanNop() == null ? "—" : h.getHanNop().toString(),
+                        h.getHanNop() == null ? "â€”" : h.getHanNop().toString(),
                         h.getTrangThaiThanhToan()
                 });
             }
@@ -231,8 +231,8 @@ public class InvoiceManagementPanel extends JPanel {
     private HOADON getSelectedInvoice() {
         int row = invoiceTable.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn một hóa đơn trong bảng.",
-                    "Chưa chọn dòng", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Vui lÃ²ng chá»n má»™t hÃ³a Ä‘Æ¡n trong báº£ng.",
+                    "ChÆ°a chá»n dÃ²ng", JOptionPane.WARNING_MESSAGE);
             return null;
         }
         String id = String.valueOf(tableModel.getValueAt(row, 0));
@@ -245,41 +245,41 @@ public class InvoiceManagementPanel extends JPanel {
     private void showSelectedInvoice() {
         HOADON h = getSelectedInvoice();
         if (h == null) return;
-        String detail = "Mã hóa đơn: " + h.getMaHoaDon()
-                + "\nMã hợp đồng: " + h.getMaHD()
-                + "\nNhân viên lập: " + h.getMaNV()
-                + "\nKỳ hóa đơn: " + h.getKyHoaDon()
-                + "\nChỉ số điện: " + h.getChiSoDienCu().stripTrailingZeros().toPlainString()
-                + " → " + h.getChiSoDienMoi().stripTrailingZeros().toPlainString() + " kWh"
-                + "\nChỉ số nước: " + h.getChiSoNuocCu().stripTrailingZeros().toPlainString()
-                + " → " + h.getChiSoNuocMoi().stripTrailingZeros().toPlainString() + " m³"
-                + "\nTiền phòng: " + Theme.formatVnd(h.getTienPhong())
-                + "\nTiền điện: " + Theme.formatVnd(h.getTienDien())
-                + "\nTiền nước: " + Theme.formatVnd(h.getTienNuoc())
-                + "\nTổng tiền: " + Theme.formatVnd(h.getTongTien())
-                + "\nHạn nộp: " + (h.getHanNop() == null ? "—" : h.getHanNop().toString())
-                + "\nTrạng thái: " + h.getTrangThaiThanhToan()
-                + "\nNgày thanh toán: " + (h.getNgayThanhToan() == null ? "Chưa thanh toán" : h.getNgayThanhToan().toString());
-        JOptionPane.showMessageDialog(this, detail, "Chi tiết hóa đơn", JOptionPane.INFORMATION_MESSAGE);
+        String detail = "MÃ£ hÃ³a Ä‘Æ¡n: " + h.getMaHoaDon()
+                + "\nMÃ£ há»£p Ä‘á»“ng: " + h.getMaHD()
+                + "\nNhÃ¢n viÃªn láº­p: " + h.getMaNV()
+                + "\nKá»³ hÃ³a Ä‘Æ¡n: " + h.getKyHoaDon()
+                + "\nChá»‰ sá»‘ Ä‘iá»‡n: " + h.getChiSoDienCu().stripTrailingZeros().toPlainString()
+                + " â†’ " + h.getChiSoDienMoi().stripTrailingZeros().toPlainString() + " kWh"
+                + "\nChá»‰ sá»‘ nÆ°á»›c: " + h.getChiSoNuocCu().stripTrailingZeros().toPlainString()
+                + " â†’ " + h.getChiSoNuocMoi().stripTrailingZeros().toPlainString() + " mÂ³"
+                + "\nTiá»n phÃ²ng: " + Theme.formatVnd(h.getTienPhong())
+                + "\nTiá»n Ä‘iá»‡n: " + Theme.formatVnd(h.getTienDien())
+                + "\nTiá»n nÆ°á»›c: " + Theme.formatVnd(h.getTienNuoc())
+                + "\nTá»•ng tiá»n: " + Theme.formatVnd(h.getTongTien())
+                + "\nHáº¡n ná»™p: " + (h.getHanNop() == null ? "â€”" : h.getHanNop().toString())
+                + "\nTráº¡ng thÃ¡i: " + h.getTrangThaiThanhToan()
+                + "\nNgÃ y thanh toÃ¡n: " + (h.getNgayThanhToan() == null ? "ChÆ°a thanh toÃ¡n" : h.getNgayThanhToan().toString());
+        JOptionPane.showMessageDialog(this, detail, "Chi tiáº¿t hÃ³a Ä‘Æ¡n", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void markSelectedPaid() {
         HOADON h = getSelectedInvoice();
         if (h == null) return;
-        if ("Đã thanh toán".equals(h.getTrangThaiThanhToan())) {
-            JOptionPane.showMessageDialog(this, "Hóa đơn " + h.getMaHoaDon() + " đã được thanh toán trước đó.");
+        if ("ÄÃ£ thanh toÃ¡n".equals(h.getTrangThaiThanhToan())) {
+            JOptionPane.showMessageDialog(this, "HÃ³a Ä‘Æ¡n " + h.getMaHoaDon() + " Ä‘Ã£ Ä‘Æ°á»£c thanh toÃ¡n trÆ°á»›c Ä‘Ã³.");
             return;
         }
         int confirm = JOptionPane.showConfirmDialog(this,
-                "Xác nhận sinh viên đã nộp " + Theme.formatVnd(h.getTongTien())
-                        + " tiền mặt cho hóa đơn " + h.getMaHoaDon() + "?",
-                "Xác nhận thanh toán", JOptionPane.YES_NO_OPTION);
+                "XÃ¡c nháº­n sinh viÃªn Ä‘Ã£ ná»™p " + Theme.formatVnd(h.getTongTien())
+                        + " tiá»n máº·t cho hÃ³a Ä‘Æ¡n " + h.getMaHoaDon() + "?",
+                "XÃ¡c nháº­n thanh toÃ¡n", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) return;
         try {
             store.payInvoice(h.getMaHoaDon());
-            JOptionPane.showMessageDialog(this, "Đã ghi nhận thanh toán cho " + h.getMaHoaDon() + ".");
+            JOptionPane.showMessageDialog(this, "ÄÃ£ ghi nháº­n thanh toÃ¡n cho " + h.getMaHoaDon() + ".");
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Lá»—i", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -287,13 +287,13 @@ public class InvoiceManagementPanel extends JPanel {
         List<HOPDONG> activeContracts = new ArrayList<>();
         JComboBox<String> contractBox = new JComboBox<>();
         for (HOPDONG hd : store.getAllContracts()) {
-            if ("Đã duyệt".equals(hd.getTrangThai()) && hd.getMaPhong() != null) {
+            if ("ÄÃ£ duyá»‡t".equals(hd.getTrangThai()) && hd.getMaPhong() != null) {
                 activeContracts.add(hd);
-                contractBox.addItem(hd.getMaHD() + " — " + hd.getMaSV() + " (Phòng " + hd.getMaPhong() + ")");
+                contractBox.addItem(hd.getMaHD() + " â€” " + hd.getMaSV() + " (PhÃ²ng " + hd.getMaPhong() + ")");
             }
         }
         if (activeContracts.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Hiện chưa có hợp đồng 'Đã duyệt' nào để lập hóa đơn.");
+            JOptionPane.showMessageDialog(this, "Hiá»‡n chÆ°a cÃ³ há»£p Ä‘á»“ng 'ÄÃ£ duyá»‡t' nÃ o Ä‘á»ƒ láº­p hÃ³a Ä‘Æ¡n.");
             return;
         }
 
@@ -305,16 +305,16 @@ public class InvoiceManagementPanel extends JPanel {
         JTextField dueField = new JTextField(LocalDate.of(2026, 11, 24).toString());
 
         JPanel form = new JPanel(new GridLayout(0, 2, 10, 8));
-        form.add(new JLabel("Hợp đồng đã duyệt:")); form.add(contractBox);
-        form.add(new JLabel("Kỳ hóa đơn (MM/yyyy):")); form.add(periodField);
-        form.add(new JLabel("Chỉ số điện cũ (kWh):")); form.add(eOldField);
-        form.add(new JLabel("Chỉ số điện mới (kWh):")); form.add(eNewField);
-        form.add(new JLabel("Chỉ số nước cũ (m³):")); form.add(wOldField);
-        form.add(new JLabel("Chỉ số nước mới (m³):")); form.add(wNewField);
-        form.add(new JLabel("Hạn nộp (yyyy-MM-dd):")); form.add(dueField);
+        form.add(new JLabel("Há»£p Ä‘á»“ng Ä‘Ã£ duyá»‡t:")); form.add(contractBox);
+        form.add(new JLabel("Ká»³ hÃ³a Ä‘Æ¡n (MM/yyyy):")); form.add(periodField);
+        form.add(new JLabel("Chá»‰ sá»‘ Ä‘iá»‡n cÅ© (kWh):")); form.add(eOldField);
+        form.add(new JLabel("Chá»‰ sá»‘ Ä‘iá»‡n má»›i (kWh):")); form.add(eNewField);
+        form.add(new JLabel("Chá»‰ sá»‘ nÆ°á»›c cÅ© (mÂ³):")); form.add(wOldField);
+        form.add(new JLabel("Chá»‰ sá»‘ nÆ°á»›c má»›i (mÂ³):")); form.add(wNewField);
+        form.add(new JLabel("Háº¡n ná»™p (yyyy-MM-dd):")); form.add(dueField);
 
         int res = JOptionPane.showConfirmDialog(this, form,
-                "Lập hóa đơn mới", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+                "Láº­p hÃ³a Ä‘Æ¡n má»›i", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) return;
 
         try {
@@ -328,13 +328,14 @@ public class InvoiceManagementPanel extends JPanel {
                     new BigDecimal(wNewField.getText().trim()),
                     LocalDate.parse(dueField.getText().trim())
             );
-            JOptionPane.showMessageDialog(this, "Đã lập hóa đơn " + newId + " cho hợp đồng " + maHD + ".");
+            JOptionPane.showMessageDialog(this, "ÄÃ£ láº­p hÃ³a Ä‘Æ¡n " + newId + " cho há»£p Ä‘á»“ng " + maHD + ".");
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Chỉ số điện/nước phải là số hợp lệ.",
-                    "Lỗi nhập liệu", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Chá»‰ sá»‘ Ä‘iá»‡n/nÆ°á»›c pháº£i lÃ  sá»‘ há»£p lá»‡.",
+                    "Lá»—i nháº­p liá»‡u", JOptionPane.WARNING_MESSAGE);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "Không thể lập hóa đơn", JOptionPane.WARNING_MESSAGE);
+                    "KhÃ´ng thá»ƒ láº­p hÃ³a Ä‘Æ¡n", JOptionPane.WARNING_MESSAGE);
         }
     }
 }
+

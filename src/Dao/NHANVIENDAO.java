@@ -4,9 +4,11 @@ import Model.NHANVIEN;
 
 import java.sql.*;
 import java.util.ArrayList;
+/** Đọc và cập nhật thông tin nhân viên cùng dữ liệu tài khoản trong MySQL. */
 public class NHANVIENDAO {
 
 
+        /** Chuyển dòng hiện tại của kết quả SQL thành đối tượng nhân viên. */
         private NHANVIEN mapNhanVien(ResultSet rs) throws SQLException {
             return new NHANVIEN(
                     rs.getString("MaNV"),
@@ -143,4 +145,14 @@ public class NHANVIENDAO {
                 }
             }
         }
+
+    /** Cập nhật số điện thoại theo mã nhân viên. */
+    public boolean updateContact(String id, String phone) throws SQLException {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement("UPDATE NHANVIEN SET SoDienThoai=? WHERE MaNV=?")) {
+            ps.setString(1, phone);
+            ps.setString(2, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
 }

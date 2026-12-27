@@ -3,7 +3,7 @@ package config;
 import Model.NHANVIEN;
 import Model.SINHVIEN;
 
-//ng dungf đang được đăng nhập
+// Lưu đối tượng tài khoản hiện tại cho các nơi sử dụng phiên tĩnh.
 public class Session {
     private static NHANVIEN tknv;
     private static SINHVIEN tksv;
@@ -13,16 +13,19 @@ public class Session {
         tksv = sv;
     }
 
+    /** Lưu tài khoản nhân viên và xóa tài khoản sinh viên của phiên trước. */
     public static void loginNhanVien(NHANVIEN nv) {
         tknv = nv;
         tksv = null;
     }
 
+    /** Lưu tài khoản sinh viên và xóa tài khoản nhân viên của phiên trước. */
     public static void loginSinhVien(SINHVIEN sv) {
         tknv = null;
         tksv = sv;
     }
 
+    /** Xóa cả hai tham chiếu tài khoản khi đăng xuất. */
     public static void logout() {
         tknv = null;
         tksv = null;
@@ -36,9 +39,9 @@ public class Session {
         return tksv;
     }
 
+    /** Trong phiên tĩnh, mọi tài khoản nhân viên đều có quyền quản trị. */
     public static boolean isAdmin() {
-        return tknv != null &&
-                "ADMIN".equalsIgnoreCase(tknv.getVaiTro());
+        return tknv != null;
     }
 
     public static boolean isHoSo() {

@@ -5,8 +5,10 @@ import Model.SINHVIEN;
 import java.sql.*;
 import java.util.ArrayList;
 
+/** Đọc và cập nhật hồ sơ sinh viên trong MySQL thông qua JDBC. */
 public class SINHVIENDAO {
 
+    /** Chuyển dòng hiện tại của kết quả SQL thành đối tượng sinh viên. */
     private SINHVIEN mapSinhVien(ResultSet rs) throws SQLException {
         return new SINHVIEN(
                 rs.getString("MaSV"),
@@ -148,5 +150,16 @@ public class SINHVIENDAO {
             }
         }
         return ds;
+    }
+
+    /** Chỉ cập nhật số điện thoại và email theo mã sinh viên. */
+    public boolean updateContact(String id, String phone, String email) throws SQLException {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement("UPDATE SINHVIEN SET SoDienThoai=?, Email=? WHERE MaSV=?")) {
+            ps.setString(1, phone);
+            ps.setString(2, email);
+            ps.setString(3, id);
+            return ps.executeUpdate() > 0;
+        }
     }
 }

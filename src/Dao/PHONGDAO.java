@@ -4,8 +4,16 @@ import Model.PHONG;
 
 import java.sql.*;
 import java.util.ArrayList;
+/** Truy cập danh mục phòng và truy vấn sức chứa, tình trạng chỗ ở. */
 public class PHONGDAO {
     // Chuyển một dòng dữ liệu SQL thành đối tượng Phong
+    static final String VACANCY = """
+            (SELECT COUNT(*) FROM HOPDONG h
+             WHERE h.MaPhong = p.MaPhong AND h.TrangThai = 'Đã duyệt') < p.SucChua
+            """;
+    private static final String ROOM_QUERY = "SELECT p.*, CASE WHEN " + VACANCY
+            + " THEN 'Còn chỗ' ELSE 'Hết chỗ' END AS TrangThaiHienTai FROM PHONG p";
+
     private PHONG mapPhong(ResultSet rs) throws SQLException {
         return new PHONG(
                 rs.getString("MaPhong"),
@@ -15,14 +23,14 @@ public class PHONGDAO {
                 rs.getString("LoaiPhong"),
                 rs.getInt("SucChua"),
                 rs.getBigDecimal("DonGiaThang"),
-                rs.getString("TinhTrangPhong")
+                rs.getString("TrangThaiHienTai")
         );
     }
 
     // Lấy tất cả phòng
     public ArrayList<PHONG> getAll() throws SQLException {
         ArrayList<PHONG> ds = new ArrayList<>();
-        String sql = "SELECT * FROM PHONG";
+        String sql = ROOM_QUERY;
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -37,7 +45,7 @@ public class PHONGDAO {
 
     // Tìm phòng theo mã
     public PHONG getById(String maPhong) throws SQLException {
-        String sql = "SELECT * FROM PHONG WHERE MaPhong = ?";
+        String sql = ROOM_QUERY + " WHERE p.MaPhong = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -114,7 +122,7 @@ public class PHONGDAO {
     // Lấy các phòng đang còn chỗ
     public ArrayList<PHONG> getConCho() throws SQLException {
         ArrayList<PHONG> ds = new ArrayList<>();
-        String sql = "SELECT * FROM PHONG WHERE TinhTrangPhong = 'Còn chỗ' ORDER BY MaPhong";
+        String sql = ROOM_QUERY + " WHERE " + VACANCY + " ORDER BY p.MaPhong";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -130,11 +138,7 @@ public class PHONGDAO {
     // Lấy các phòng còn chỗ theo giới tính khu (Nam / Nữ)
     public ArrayList<PHONG> getConChoTheoGioiTinh(String gioiTinh) throws SQLException {
         ArrayList<PHONG> ds = new ArrayList<>();
-        String sql = """
-                SELECT * FROM PHONG
-                WHERE TinhTrangPhong = 'Còn chỗ' AND GioiTinhKhu = ?
-                ORDER BY MaPhong
-                """;
+        String sql = ROOM_QUERY + " WHERE " + VACANCY + " AND p.GioiTinhKhu = ? ORDER BY p.MaPhong";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

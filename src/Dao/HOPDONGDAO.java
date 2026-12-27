@@ -6,9 +6,11 @@ import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+/** Truy cập hợp đồng và xử lý các bước đăng ký, xếp phòng, từ chối và trả phòng. */
 public class HOPDONGDAO {
 
 
+        /** Chuyển dòng truy vấn thành hợp đồng, giữ ngày trống khi cơ sở dữ liệu trả về NULL. */
         private HOPDONG mapHopDong(ResultSet rs) throws SQLException {
             Date batDau = rs.getDate("NgayBatDau");
             Date ketThuc = rs.getDate("NgayKetThuc");
@@ -194,6 +196,8 @@ public class HOPDONGDAO {
         // Sinh viên đăng ký ở KTX -> tạo hợp đồng mới ở trạng thái 'Chờ duyệt'
         public String dangKy(String maSV, String hocKy, String namHoc) throws SQLException {
             try (Connection conn = DBConnection.getConnection()) {
+                // Giữ khóa từ lúc kiểm tra đơn trùng đến lúc tạo mã và lưu đơn.
+                DBConnection.lockCreation(conn, "hopdong");
                 // Bước 1: Kiểm tra SV đã có hợp đồng Chờ duyệt hoặc Đã duyệt chưa
                 String sqlCheck = "SELECT 1 FROM HOPDONG WHERE MaSV = ? AND TrangThai IN ('Chờ duyệt', 'Đã duyệt')";
                 try (PreparedStatement ps = conn.prepareStatement(sqlCheck)) {

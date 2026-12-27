@@ -1,6 +1,6 @@
 package ui;
 
-import model.UserSession;
+import Model.UserSession;
 
 import javax.swing.*;
 

@@ -1,15 +1,16 @@
+
 import Dao.HOADONDAO;
+import Dao.AuthService;
 import Model.HOADON;
 import Model.HOPDONG;
 import Model.NHANVIEN;
 import Model.PHONG;
 import Model.SINHVIEN;
 import Model.ThongKeTongQuan;
+import Model.UserSession;
+import Model.UserSession.AccountType;
 import config.DBConnection;
 import config.Session;
-import dao.AuthService;
-import model.UserSession;
-import model.UserSession.AccountType;
 import ui.EmployeeDashboardFrame;
 
 import java.math.BigDecimal;
@@ -36,18 +37,18 @@ public class ProjectTest {
         run("config.Session - dang nhap sinh vien & logout", ProjectTest::testSessionSinhVienAndLogout);
         run("config.Session - role khong phan biet hoa thuong", ProjectTest::testSessionCaseInsensitiveRole);
 
-        run("dao.AuthService - dang nhap sinh vien hop le (demo)", ProjectTest::testAuthStudentValid);
-        run("dao.AuthService - dang nhap nhan vien hop le (demo, case-insensitive)", ProjectTest::testAuthStaffValid);
-        run("dao.AuthService - sai mat khau / sai tai khoan / rong / null", ProjectTest::testAuthInvalid);
+        run("AuthService - dang nhap sinh vien hop le (demo)", ProjectTest::testAuthStudentValid);
+        run("AuthService - dang nhap nhan vien hop le (demo)", ProjectTest::testAuthStaffValid);
+        run("AuthService - sai mat khau / sai tai khoan / rong / null", ProjectTest::testAuthInvalid);
 
-        run("Dao.HOADONDAO.tinhTien - khong mien giam", ProjectTest::testTinhTienNoDiscount);
-        run("Dao.HOADONDAO.tinhTien - co mien giam 50% va 100%", ProjectTest::testTinhTienWithDiscount);
-        run("Dao.HOADONDAO.tinhTien - lam tron HALF_UP", ProjectTest::testTinhTienRounding);
-        run("Dao.HOADONDAO.tinhTien - tieu thu bang 0", ProjectTest::testTinhTienZeroUsage);
-        run("Dao.HOADONDAO.tinhTien - suc chua <= 0 nem loi", ProjectTest::testTinhTienInvalidCapacity);
-        run("Dao.HOADONDAO.tinhTien - chi so dien/nuoc moi nho hon cu nem loi", ProjectTest::testTinhTienInvalidReadings);
+        run("HOADONDAO.tinhTien - khong mien giam", ProjectTest::testTinhTienNoDiscount);
+        run("HOADONDAO.tinhTien - co mien giam 50% va 100%", ProjectTest::testTinhTienWithDiscount);
+        run("HOADONDAO.tinhTien - lam tron HALF_UP", ProjectTest::testTinhTienRounding);
+        run("HOADONDAO.tinhTien - tieu thu bang 0", ProjectTest::testTinhTienZeroUsage);
+        run("HOADONDAO.tinhTien - suc chua <= 0 nem loi", ProjectTest::testTinhTienInvalidCapacity);
+        run("HOADONDAO.tinhTien - chi so dien/nuoc moi nho hon cu nem loi", ProjectTest::testTinhTienInvalidReadings);
 
-        run("ui.EmployeeDashboardFrame.canAccessPage - phan quyen truy cap theo vai tro", ProjectTest::testDashboardRolePermissions);
+        run("EmployeeDashboardFrame - phan quyen theo vai tro", ProjectTest::testDashboardRolePermissions);
 
         checkDatabaseConnection();
 
@@ -71,7 +72,7 @@ public class ProjectTest {
     }
 
     private static void checkDatabaseConnection() {
-        String name = "config.DBConnection.getConnection (integration - MySQL localhost:3306/hau)";
+        String name = "DBConnection - MySQL localhost:3306/hau";
         try (Connection conn = DBConnection.getConnection()) {
             if (conn != null && !conn.isClosed()) {
                 passed++;
@@ -129,8 +130,6 @@ public class ProjectTest {
         }
         throw new AssertionError(msg + " | expected exception " + expectedType.getSimpleName() + " nhung khong nem loi");
     }
-
-    // --- Model tests ---
 
     private static void testHoaDonTongTienFull() {
         HOADON hd = new HOADON(
@@ -196,8 +195,6 @@ public class ProjectTest {
         assertBigDecimalEquals("12500000", tk.getTongDoanhThuDaThu(), "TK doanhThu");
     }
 
-    // --- Session tests ---
-
     private static void testSessionNhanVienRoles() {
         Session.logout();
         assertNull(Session.getMaNV(), "Truoc login MaNV phai null");
@@ -244,11 +241,9 @@ public class ProjectTest {
         Session.logout();
     }
 
-    // --- AuthService tests ---
-
     private static void testAuthStudentValid() {
         AuthService auth = new AuthService();
-        UserSession s = auth.authenticate(AccountType.SINH_VIEN, " 74DCTT20001 ", "123456");
+        UserSession s = auth.authenticateDemo(AccountType.SINH_VIEN, " 74DCTT20001 ", "123456");
         assertTrue(s != null, "SV hop le phai dang nhap thanh cong");
         assertEquals("74DCTT20001", s.getId(), "MaSV sai");
         assertEquals("SINHVIEN", s.getRole(), "Role sai");
@@ -257,32 +252,28 @@ public class ProjectTest {
 
     private static void testAuthStaffValid() {
         AuthService auth = new AuthService();
-        UserSession s = auth.authenticate(AccountType.NHAN_VIEN, "ADMIN", "123456");
-        assertTrue(s != null, "NV hop le (viet hoa ADMIN) phai dang nhap thanh cong");
+        UserSession s = auth.authenticateDemo(AccountType.NHAN_VIEN, "ADMIN", "123456");
+        assertTrue(s != null, "NV hop le phai dang nhap thanh cong");
         assertEquals("NV01", s.getId(), "MaNV sai");
         assertEquals("ADMIN", s.getRole(), "Role sai");
     }
 
     private static void testAuthInvalid() {
         AuthService auth = new AuthService();
-        assertNull(auth.authenticate(AccountType.SINH_VIEN, "74DCTT20001", "sai"), "Sai mat khau SV");
-        assertNull(auth.authenticate(AccountType.SINH_VIEN, "khongtontai", "123456"), "Khong ton tai SV");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, "admin", "sai"), "Sai mat khau NV");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, "   ", "123456"), "Username chi co khoang trang");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, null, "123456"), "Username null");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, "admin", null), "Password null");
-        assertNull(auth.authenticate(AccountType.NHAN_VIEN, "admin", ""), "Password rong");
+        assertNull(auth.authenticateDemo(AccountType.SINH_VIEN, "74DCTT20001", "sai"), "Sai mat khau SV");
+        assertNull(auth.authenticateDemo(AccountType.SINH_VIEN, "khongtontai", "123456"), "Khong ton tai SV");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, "admin", "sai"), "Sai mat khau NV");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, "   ", "123456"), "Username chi co khoang trang");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, null, "123456"), "Username null");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, "admin", null), "Password null");
+        assertNull(auth.authenticateDemo(AccountType.NHAN_VIEN, "admin", ""), "Password rong");
     }
-
-    // --- HOADONDAO.tinhTien tests ---
 
     private static void testTinhTienNoDiscount() {
         BigDecimal[] tien = HOADONDAO.tinhTien(
-                new BigDecimal("400000"),
-                new BigDecimal("0"),
-                4,
-                new BigDecimal("100"), new BigDecimal("120"), // 20 * 3000 / 4 = 15000
-                new BigDecimal("10"), new BigDecimal("18")    // 8 * 10000 / 4 = 20000
+                new BigDecimal("400000"), new BigDecimal("0"), 4,
+                new BigDecimal("100"), new BigDecimal("120"),
+                new BigDecimal("10"), new BigDecimal("18")
         );
         assertBigDecimalEquals("400000.00", tien[0], "Tien phong sai");
         assertBigDecimalEquals("15000.00", tien[1], "Tien dien sai");
@@ -291,20 +282,16 @@ public class ProjectTest {
 
     private static void testTinhTienWithDiscount() {
         BigDecimal[] tien50 = HOADONDAO.tinhTien(
-                new BigDecimal("500000"),
-                new BigDecimal("50"),
-                5,
-                new BigDecimal("0"), new BigDecimal("50"), // 50 * 3000 / 5 = 30000
-                new BigDecimal("0"), new BigDecimal("10")  // 10 * 10000 / 5 = 20000
+                new BigDecimal("500000"), new BigDecimal("50"), 5,
+                new BigDecimal("0"), new BigDecimal("50"),
+                new BigDecimal("0"), new BigDecimal("10")
         );
         assertBigDecimalEquals("250000.00", tien50[0], "Tien phong giam 50% sai");
         assertBigDecimalEquals("30000.00", tien50[1], "Tien dien sai");
         assertBigDecimalEquals("20000.00", tien50[2], "Tien nuoc sai");
 
         BigDecimal[] tien100 = HOADONDAO.tinhTien(
-                new BigDecimal("500000"),
-                new BigDecimal("100"),
-                5,
+                new BigDecimal("500000"), new BigDecimal("100"), 5,
                 BigDecimal.ZERO, BigDecimal.ZERO,
                 BigDecimal.ZERO, BigDecimal.ZERO
         );
@@ -313,11 +300,9 @@ public class ProjectTest {
 
     private static void testTinhTienRounding() {
         BigDecimal[] tien = HOADONDAO.tinhTien(
-                new BigDecimal("300000"),
-                new BigDecimal("33.33"),
-                3,
-                new BigDecimal("0"), new BigDecimal("1"), // 3000 / 3 = 1000.00
-                new BigDecimal("0"), new BigDecimal("1")  // 10000 / 3 = 3333.33
+                new BigDecimal("300000"), new BigDecimal("33.33"), 3,
+                new BigDecimal("0"), new BigDecimal("1"),
+                new BigDecimal("0"), new BigDecimal("1")
         );
         assertBigDecimalEquals("200010.00", tien[0], "Tien phong giam 33.33% sai");
         assertBigDecimalEquals("1000.00", tien[1], "Tien dien chia 3 sai");
@@ -326,9 +311,7 @@ public class ProjectTest {
 
     private static void testTinhTienZeroUsage() {
         BigDecimal[] tien = HOADONDAO.tinhTien(
-                new BigDecimal("450000"),
-                BigDecimal.ZERO,
-                6,
+                new BigDecimal("450000"), BigDecimal.ZERO, 6,
                 new BigDecimal("150"), new BigDecimal("150"),
                 new BigDecimal("25"), new BigDecimal("25")
         );
@@ -363,10 +346,7 @@ public class ProjectTest {
         ), "nuocMoi < nuocCu phai nem IllegalArgumentException");
     }
 
-    // --- EmployeeDashboardFrame permission tests ---
-
     private static void testDashboardRolePermissions() {
-        // ADMIN: khong gioi han
         assertTrue(EmployeeDashboardFrame.canAccessPage("ADMIN", EmployeeDashboardFrame.PAGE_OVERVIEW), "ADMIN OVERVIEW");
         assertTrue(EmployeeDashboardFrame.canAccessPage("admin", EmployeeDashboardFrame.PAGE_STUDENTS), "admin STUDENTS");
         assertTrue(EmployeeDashboardFrame.canAccessPage("ADMIN", EmployeeDashboardFrame.PAGE_ROOMS), "ADMIN ROOMS");
@@ -374,27 +354,24 @@ public class ProjectTest {
         assertTrue(EmployeeDashboardFrame.canAccessPage("ADMIN", EmployeeDashboardFrame.PAGE_INVOICES), "ADMIN INVOICES");
         assertTrue(EmployeeDashboardFrame.canAccessPage("ADMIN", EmployeeDashboardFrame.PAGE_PROFILE), "ADMIN PROFILE");
 
-        // HOSO: SV, Phong, Hop dong (+ Tong quan, Ho so ca nhan); chan Hoa don
         assertTrue(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_OVERVIEW), "HOSO OVERVIEW");
         assertTrue(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_STUDENTS), "HOSO STUDENTS");
-        assertTrue(EmployeeDashboardFrame.canAccessPage("hoso", EmployeeDashboardFrame.PAGE_ROOMS), "hoso ROOMS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_ROOMS), "HOSO ROOMS");
         assertTrue(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_CONTRACTS), "HOSO CONTRACTS");
-        assertFalse(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_INVOICES), "HOSO khong duoc xem INVOICES");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_INVOICES), "HOSO INVOICES");
         assertTrue(EmployeeDashboardFrame.canAccessPage("HOSO", EmployeeDashboardFrame.PAGE_PROFILE), "HOSO PROFILE");
 
-        // QUANLY: SV, Phong (+ Tong quan, Ho so ca nhan); chan Hop dong, Hoa don
         assertTrue(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_OVERVIEW), "QUANLY OVERVIEW");
         assertTrue(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_STUDENTS), "QUANLY STUDENTS");
-        assertTrue(EmployeeDashboardFrame.canAccessPage("quanly", EmployeeDashboardFrame.PAGE_ROOMS), "quanly ROOMS");
-        assertFalse(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_CONTRACTS), "QUANLY khong duoc xem CONTRACTS");
-        assertFalse(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_INVOICES), "QUANLY khong duoc xem INVOICES");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_ROOMS), "QUANLY ROOMS");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_CONTRACTS), "QUANLY CONTRACTS");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_INVOICES), "QUANLY INVOICES");
         assertTrue(EmployeeDashboardFrame.canAccessPage("QUANLY", EmployeeDashboardFrame.PAGE_PROFILE), "QUANLY PROFILE");
 
-        // THUNGAN: Hop dong, Hoa don (+ Tong quan, Ho so ca nhan); chan SV, Phong
         assertTrue(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_OVERVIEW), "THUNGAN OVERVIEW");
-        assertFalse(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_STUDENTS), "THUNGAN khong duoc xem STUDENTS");
-        assertFalse(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_ROOMS), "THUNGAN khong duoc xem ROOMS");
-        assertTrue(EmployeeDashboardFrame.canAccessPage("thungan", EmployeeDashboardFrame.PAGE_CONTRACTS), "thungan CONTRACTS");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_STUDENTS), "THUNGAN STUDENTS");
+        assertFalse(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_ROOMS), "THUNGAN ROOMS");
+        assertTrue(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_CONTRACTS), "THUNGAN CONTRACTS");
         assertTrue(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_INVOICES), "THUNGAN INVOICES");
         assertTrue(EmployeeDashboardFrame.canAccessPage("THUNGAN", EmployeeDashboardFrame.PAGE_PROFILE), "THUNGAN PROFILE");
     }

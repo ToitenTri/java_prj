@@ -1,11 +1,13 @@
 package Model;
 import java.math.BigDecimal;
+/** Thông tin phòng nội trú, gồm khu nhà, sức chứa, giá thuê tháng và tình trạng chỗ ở. */
 public class PHONG {
     String MaPhong;
    String TenPhong;
      String TenKhu;
     String GioiTinhKhu;
      String LoaiPhong;
+     // Số người tối đa được xếp vào phòng.
      int SucChua;
      BigDecimal DonGiaThang;
      String TinhTrangPhong;

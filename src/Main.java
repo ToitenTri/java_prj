@@ -1,5 +1,4 @@
 import ui.LoginFrame;
-
 import javax.swing.*;
 
 public class Main {

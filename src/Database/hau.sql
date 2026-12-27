@@ -107,9 +107,9 @@ CREATE TABLE `NHANVIEN` (
 LOCK TABLES `NHANVIEN` WRITE;
 /*!40000 ALTER TABLE `NHANVIEN` DISABLE KEYS */;
 INSERT INTO `NHANVIEN` VALUES
-('NV01','Nguyễn Văn Hùng','0912345601','Lãnh đạo BQL KTX','admin','123456','ADMIN'),
-('NV02','Nguyễn Văn Đạt','0912345602','Tổ Hồ sơ - Sinh viên','hoso','123456','HOSO'),
-('NV03','Trần Minh Quân','0912345603','Tổ Quản lý tòa nhà','quanly','123456','QUANLY'),
+('NV01','Tòng Đức Trí','0912345601','IT','admin','123456','ADMIN'),
+('NV02','Nguyễn Kinh Trung','0912345602','Tổ Hồ sơ - Sinh viên','hoso','123456','HOSO'),
+('NV03','Đoàn Mạnh Tuân','0912345603','Tổ Quản lý tòa nhà','quanly','123456','QUANLY'),
 ('NV04','Lê Thị Mai','0912345604','Tổ Kế toán - Thu ngân','thungan','123456','THUNGAN');
 /*!40000 ALTER TABLE `NHANVIEN` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -163,8 +163,8 @@ CREATE TABLE `SINHVIEN` (
 LOCK TABLES `SINHVIEN` WRITE;
 /*!40000 ALTER TABLE `SINHVIEN` DISABLE KEYS */;
 INSERT INTO `SINHVIEN` VALUES
-('74DCTT20001','Nguyễn Minh An','Nam','0981112201','an.nm@utt.edu.vn','74DCTT21','Công nghệ thông tin',NULL,0.00,'123456'),
-('74DCTT20002','Trần Quốc Bảo','Nam','0981112202','bao.tq@utt.edu.vn','74DCTT21','Công nghệ thông tin','Con thương binh',50.00,'123456'),
+('74DCTT20001','Nguyễn Thu Hằng','Nữ','0981112201','an.nm@utt.edu.vn','74DCTT21','Công nghệ thông tin',NULL,0.00,'123456'),
+('74DCTT20002','Nguyễn Minh Khánh','Nam','0981112202','bao.tq@utt.edu.vn','74DCTT21','Công nghệ thông tin','Con thương binh',50.00,'123456'),
 ('74DCTT20003','Lê Hoàng Cường','Nam','0981112203','cuong.lh@utt.edu.vn','73DCHT22','Công trình','Hộ nghèo',100.00,'123456'),
 ('74DCTT20004','Phạm Thị Dung','Nữ','0981112204','dung.pt@utt.edu.vn','74DCKT21','Kinh tế vận tải','Dân tộc thiểu số',30.00,'123456'),
 ('74DCTT20005','Vũ Thu Hà','Nữ','0981112205','ha.vt@utt.edu.vn','74DCKT21','Kinh tế vận tải',NULL,0.00,'123456'),
