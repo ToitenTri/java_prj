@@ -340,7 +340,6 @@ public class LoginFrame extends JFrame {
         card.add(loginButton);
 
         card.add(Box.createVerticalStrut(18));
-        card.add(createQuickDemoPanel());
 
         rightWrapper.add(card);
         return rightWrapper;
@@ -441,32 +440,6 @@ public class LoginFrame extends JFrame {
         return wrapper;
     }
 
-    private JPanel createQuickDemoPanel() {
-        JPanel panel = new JPanel();
-        panel.setOpaque(false);
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JLabel hint = new JLabel("Điền nhanh tài khoản mẫu (mật khẩu: 123456):");
-        hint.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        hint.setForeground(Theme.TEXT_MUTED);
-        hint.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        JPanel chips = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-        chips.setOpaque(false);
-        chips.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        chips.add(createDemoChip("SV: 74DCTT20001", AccountType.SINH_VIEN, "74DCTT20001"));
-        chips.add(createDemoChip("admin", AccountType.NHAN_VIEN, "admin"));
-        chips.add(createDemoChip("hoso", AccountType.NHAN_VIEN, "hoso"));
-        chips.add(createDemoChip("quanly", AccountType.NHAN_VIEN, "quanly"));
-        chips.add(createDemoChip("thungan", AccountType.NHAN_VIEN, "thungan"));
-
-        panel.add(hint);
-        panel.add(Box.createVerticalStrut(4));
-        panel.add(chips);
-        return panel;
-    }
 
     private JButton createDemoChip(String label, AccountType type, String user) {
         JButton chip = new JButton(label) {

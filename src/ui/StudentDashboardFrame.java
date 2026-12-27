@@ -79,7 +79,7 @@ public class StudentDashboardFrame extends JFrame {
         refreshAllStudentData();
         switchTab(CARD_OVERVIEW, "Tổng quan");
     }
-
+    //Tạo sidebar
     private JPanel createSidebar() {
         JPanel sidebar = new JPanel() {
             @Override
