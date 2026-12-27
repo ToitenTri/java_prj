@@ -13,7 +13,6 @@ import java.util.Map;
 
 /**
  * Xử lý xác thực tài khoản theo 2 bảng SINHVIEN và NHANVIEN trong CSDL `hau`.
- * Hỗ trợ kết nối MySQL JDBC và có sẵn dữ liệu mẫu từ ktx_utt_5_bang.sql để chạy thử ngay.
  */
 public class AuthService {
     private static final Map<String, UserSession> DEMO_STUDENTS = new HashMap<>();
